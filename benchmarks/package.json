@@ -1,0 +1,16 @@
+{
+  "name": "pixelclone-heldout-evaluation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "verify": "node verify.mjs",
+    "summary": "node cli.mjs summary",
+    "review": "node review-server.mjs",
+    "qualify": "node qualify-reference.mjs",
+    "qualify-compare": "node qualification-compare.mjs",
+    "replay": "node replay.mjs",
+    "audit-input": "node input-audit.mjs",
+    "static-evaluate": "node static-evaluate.mjs"
+  }
+}

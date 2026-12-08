@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "caseId": "DesignBench:generation/react/1/1.png",
+  "reference": "benchmarks/references/designbench/react-1.png",
+  "referenceSha256": "94c9d71d270790b42b82094805839e566e725381a1ec9b884909b2ebfbe59976",
+  "viewport": { "width": 1366, "height": 683, "deviceScaleFactor": 1 },
+  "framework": "react",
+  "task": "Recreate the complete visible Social Gen login screenshot using React. The screenshot is the only reference; do not infer authentication behavior or unseen mobile states.",
+  "requirements": [
+    { "id": "split-layout", "description": "Gray left panel and white right form panel match the shown split and vertical alignment." },
+    { "id": "brand-and-copy", "description": "Visible Social Gen mark, tagline, photo credit, form heading and footer copy match the screenshot." },
+    { "id": "form-appearance", "description": "Username and password fields, visibility icon, recovery link and Login button match the visible state." },
+    { "id": "social-options", "description": "Divider and Facebook, Google and GitHub buttons match their shown positions and styling." },
+    { "id": "typography-and-color", "description": "Text weights, line wrapping, spacing and the gray, pink, blue and violet accents match the screenshot." },
+    { "id": "reference-assets", "description": "Visible text, fields and controls are rendered as page elements, not a whole-panel image." }
+  ],
+  "regions": [
+    { "name": "left-panel", "x": 0, "y": 0, "width": 797, "height": 683 },
+    { "name": "left-brand", "x": 25, "y": 25, "width": 180, "height": 45 },
+    { "name": "left-caption", "x": 25, "y": 560, "width": 580, "height": 100 },
+    { "name": "form-heading", "x": 845, "y": 105, "width": 470, "height": 55 },
+    { "name": "credentials", "x": 845, "y": 165, "width": 470, "height": 165 },
+    { "name": "login-and-divider", "x": 845, "y": 345, "width": 470, "height": 103 },
+    { "name": "social-buttons", "x": 845, "y": 455, "width": 470, "height": 62 },
+    { "name": "signup-and-footer", "x": 845, "y": 535, "width": 470, "height": 75 }
+  ],
+  "anchors": [
+    { "name": "panel-split", "x": 797, "y": 0 },
+    { "name": "brand", "x": 32, "y": 33 },
+    { "name": "tagline", "x": 32, "y": 573 },
+    { "name": "heading", "x": 852, "y": 115 },
+    { "name": "username", "x": 853, "y": 173 },
+    { "name": "password", "x": 853, "y": 231 },
+    { "name": "login", "x": 853, "y": 351 },
+    { "name": "social-row", "x": 853, "y": 463 }
+  ],
+  "keyLineBreaks": [
+    "Looking for new friends? You're in the right place.",
+    "Login to Social Gen",
+    "OR CONTINUE WITH"
+  ],
+  "functionalScope": "Only the visible control state is evidenced; do not score unseen login, password reset or social sign-in behavior."
+}

@@ -15,3 +15,8 @@ playwright/.auth/
 # Reference-site resources are private evaluation inputs, not skill distribution.
 cases/monopo-r1/assets/
 cases/monopo-r1/vendor/
+
+# Local evaluation outputs and browser recordings.
+benchmarks/captures/
+benchmarks/runs/
+benchmarks/reports/

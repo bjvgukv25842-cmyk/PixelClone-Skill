@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "caseId": "Design2Code-HARD:g40.png",
+  "reference": "benchmarks/references/design2code-hard/g40.png",
+  "referenceSha256": "bc8e08e088269f3bafea9724a4e41413058d31577481ce5df0d746e667900c7d",
+  "viewport": { "width": 1280, "height": 13219, "deviceScaleFactor": 1 },
+  "task": "Recreate the entire visible Chinese-language iPhone VPN article from the supplied screenshot, including its long document flow and blue media placeholders. The screenshot is the only reference.",
+  "requirements": [
+    { "id": "hero", "description": "The full-width blue-to-green header, white Chinese title, and subtitle match the screenshot." },
+    { "id": "long-article", "description": "The narrow centered column preserves the visible section order, paragraph density, lists, callouts, and overall page length." },
+    { "id": "media-placeholders", "description": "The solid-blue rectangular media areas appear at the shown sizes and document positions; no unseen media content is invented." },
+    { "id": "typography", "description": "Chinese font metrics, green headings, gray body text, blue links, and key line breaks match the image." },
+    { "id": "reference-assets", "description": "Article text and links are rendered as page elements, not as a full-page screenshot." }
+  ],
+  "regions": [
+    { "name": "hero", "x": 0, "y": 0, "width": 1280, "height": 396 },
+    { "name": "intro-and-recommendations", "x": 225, "y": 396, "width": 830, "height": 1850 },
+    { "name": "current-state-and-pitfalls", "x": 225, "y": 2246, "width": 830, "height": 3300 },
+    { "name": "app-installation-and-reviews", "x": 225, "y": 5546, "width": 830, "height": 4800 },
+    { "name": "later-guides-and-footer", "x": 225, "y": 10346, "width": 830, "height": 2873 }
+  ],
+  "anchors": [
+    { "name": "hero-title", "x": 100, "y": 95 },
+    { "name": "article-column", "x": 225, "y": 439 },
+    { "name": "first-blue-media", "x": 225, "y": 902 },
+    { "name": "article-right-edge", "x": 1055, "y": 902 }
+  ],
+  "keyLineBreaks": ["苹果手机iPhone VPN推荐，中国翻墙软件VPN避坑", "iPhone翻墙现状", "iPhone翻墙避开这些坑", "最适合iPhone翻墙的VPN"],
+  "functionalScope": "The screenshot documents a static page only; do not infer video playback, link destinations, or mobile layout."
+}

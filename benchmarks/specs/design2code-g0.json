@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "caseId": "Design2Code-HARD:g0.png",
+  "reference": "benchmarks/references/design2code-hard/g0.png",
+  "referenceSha256": "e695f32dac67b1d4ee321ec52ed5af98820bdf45f7d639d2458b254549625a5a",
+  "viewport": { "width": 1280, "height": 2833, "deviceScaleFactor": 1 },
+  "task": "Recreate the entire visible Crosschain Risk Framework document page from the supplied screenshot. The screenshot is the only reference; do not infer unseen states or mobile appearance.",
+  "requirements": [
+    { "id": "page-structure", "description": "Top bar, left document navigation, article column and bottom footer occupy the shown positions." },
+    { "id": "document-content", "description": "All visible headings, paragraphs, lists, links and metadata through Security Risks are present in the shown order." },
+    { "id": "typography", "description": "Heading hierarchy, body typography, weight, spacing and visible line wrapping match the screenshot." },
+    { "id": "color-and-surfaces", "description": "Blue top bar, white document body, gray headings, blue links and dark footer match the screenshot." },
+    { "id": "reference-assets", "description": "Visible text and interface are rendered as page elements, not as a full-page image." }
+  ],
+  "regions": [
+    { "name": "top-bar", "x": 0, "y": 0, "width": 1280, "height": 49 },
+    { "name": "left-navigation", "x": 40, "y": 95, "width": 215, "height": 145 },
+    { "name": "introduction", "x": 289, "y": 95, "width": 950, "height": 618 },
+    { "name": "interaction-types", "x": 289, "y": 732, "width": 950, "height": 449 },
+    { "name": "stakeholders", "x": 289, "y": 1200, "width": 950, "height": 1160 },
+    { "name": "security-risks", "x": 289, "y": 2375, "width": 950, "height": 335 },
+    { "name": "footer", "x": 0, "y": 2790, "width": 1280, "height": 43 }
+  ],
+  "anchors": [
+    { "name": "site-title", "x": 78, "y": 16 },
+    { "name": "sidebar-title", "x": 46, "y": 106 },
+    { "name": "introduction-heading", "x": 296, "y": 104 },
+    { "name": "types-heading", "x": 296, "y": 741 },
+    { "name": "stakeholders-heading", "x": 296, "y": 1209 },
+    { "name": "security-heading", "x": 296, "y": 2393 },
+    { "name": "footer-caption", "x": 46, "y": 2807 }
+  ],
+  "keyLineBreaks": [
+    "Introduction",
+    "Types of Crosschain Interaction",
+    "Stakeholders",
+    "Security Risks"
+  ],
+  "functionalScope": "Only the visible page state is evidenced; do not score unseen search, navigation or responsive behavior."
+}

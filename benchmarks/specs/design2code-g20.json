@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "caseId": "Design2Code-HARD:g20.png",
+  "reference": "benchmarks/references/design2code-hard/g20.png",
+  "referenceSha256": "0ef277ee10917f22966f71114665302e334fd4d88917526db1017fd248aa827c",
+  "viewport": { "width": 1280, "height": 1980, "deviceScaleFactor": 1 },
+  "task": "Recreate the full visible CHAINS research project page from the supplied screenshot. The screenshot is the only reference; do not infer unseen behavior or mobile appearance.",
+  "requirements": [
+    { "id": "article-layout", "description": "A centered, single-column document keeps the shown width, margins, heading rules, and vertical order." },
+    { "id": "opening", "description": "The project title, ASCII banner, introduction, and syntax-colored dependency sample match the visible content." },
+    { "id": "sections", "description": "Papers & Theses, Team, Events & Talks, Press, Repositories, and Master / Internship topics retain their visible lists and spacing." },
+    { "id": "footer", "description": "The bottom separator and right-aligned open-source / improve-this-page caption appear at the foot of the screenshot." },
+    { "id": "typography", "description": "Heading sizes, body type, code type, link colors, and key line wraps match the screenshot." },
+    { "id": "reference-assets", "description": "Text and code are rendered as page elements, not as a screenshot image." }
+  ],
+  "regions": [
+    { "name": "title-and-intro", "x": 150, "y": 28, "width": 980, "height": 251 },
+    { "name": "dependency-sample", "x": 150, "y": 278, "width": 980, "height": 328 },
+    { "name": "papers-and-posts", "x": 150, "y": 625, "width": 980, "height": 385 },
+    { "name": "team", "x": 150, "y": 1015, "width": 980, "height": 263 },
+    { "name": "events-and-press", "x": 150, "y": 1290, "width": 980, "height": 316 },
+    { "name": "repositories-and-topics", "x": 150, "y": 1610, "width": 980, "height": 282 },
+    { "name": "footer", "x": 150, "y": 1902, "width": 980, "height": 78 }
+  ],
+  "anchors": [
+    { "name": "page-title", "x": 150, "y": 38 },
+    { "name": "ascii-banner", "x": 150, "y": 99 },
+    { "name": "dependency-sample", "x": 150, "y": 278 },
+    { "name": "papers-heading", "x": 150, "y": 634 },
+    { "name": "team-heading", "x": 150, "y": 1025 },
+    { "name": "events-heading", "x": 150, "y": 1299 },
+    { "name": "press-heading", "x": 150, "y": 1485 },
+    { "name": "topics-heading", "x": 150, "y": 1718 },
+    { "name": "footer-caption", "x": 817, "y": 1930 }
+  ],
+  "keyLineBreaks": ["Papers & Theses", "Team", "Events & Talks", "Press", "Repositories", "Master / Internship topics"],
+  "functionalScope": "Only the visible document state is evidenced; do not score unseen links or responsive behavior."
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "caseId": "Design2Code-HARD:g60.png",
+  "reference": "benchmarks/references/design2code-hard/g60.png",
+  "referenceSha256": "91a8a8bf998a0c2570f76e5787cff25767912ad8a374c145790dc3be29795d4f",
+  "viewport": { "width": 1280, "height": 3881, "deviceScaleFactor": 1 },
+  "task": "Recreate the entire visible PRIME-RE resource exchange page from the supplied screenshot, including solid-blue media placeholders. The screenshot is the only reference.",
+  "requirements": [
+    { "id": "hero-and-navigation", "description": "The blue-to-green hero, blue logo placeholder, tagline, and seven outlined navigation items match the image." },
+    { "id": "article-sections", "description": "PRIME-RE, Open science, How to contribute, Wiki, Resources, and Contact & Collaborate retain the shown order, text flow, and lists." },
+    { "id": "media-placeholders", "description": "The solid-blue content rectangles and their surrounding white space match the screenshot." },
+    { "id": "typography-and-color", "description": "Green headings, gray body copy, blue links, line wrapping, and centered article width match the image." },
+    { "id": "reference-assets", "description": "Visible copy and navigation are page elements, not a screenshot of the page." }
+  ],
+  "regions": [
+    { "name": "hero", "x": 0, "y": 0, "width": 1280, "height": 612 },
+    { "name": "introduction", "x": 224, "y": 612, "width": 832, "height": 844 },
+    { "name": "first-media", "x": 224, "y": 1456, "width": 832, "height": 468 },
+    { "name": "wiki-resources-contact", "x": 224, "y": 1924, "width": 832, "height": 1000 },
+    { "name": "lower-media-and-footer", "x": 224, "y": 2924, "width": 832, "height": 957 }
+  ],
+  "anchors": [
+    { "name": "logo-placeholder", "x": 373, "y": 80 },
+    { "name": "tagline", "x": 287, "y": 409 },
+    { "name": "navigation-start", "x": 227, "y": 466 },
+    { "name": "hero-bottom", "x": 0, "y": 612 },
+    { "name": "article-heading", "x": 224, "y": 658 },
+    { "name": "first-media", "x": 224, "y": 1456 }
+  ],
+  "keyLineBreaks": ["PRIME-RE", "Open science", "How to contribute ?", "Wiki", "Resources", "Contact & Collaborate"],
+  "functionalScope": "Only the visible page state is evidenced; navigation destinations and responsive behavior are outside this screenshot case."
+}

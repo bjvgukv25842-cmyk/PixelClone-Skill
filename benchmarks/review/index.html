@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PixelClone 内部评审</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: #152b2b; background: #f5f7f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #183c3a; color: white; padding: 22px max(20px, calc((100vw - 1240px)/2)); }
+    h1 { font-size: 22px; margin: 0 0 5px; font-weight: 650; }
+    header p { margin: 0; color: #c8d8d4; font-size: 13px; }
+    main { max-width: 1240px; margin: auto; padding: 24px 20px 60px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+    .toolbar label { font-size: 13px; font-weight: 600; }
+    select, input, textarea, button { font: inherit; }
+    select, input, textarea { border: 1px solid #aebeb9; background: #fff; color: #152b2b; border-radius: 4px; padding: 8px 10px; }
+    button, .button { border: 1px solid #1d5952; background: #1d5952; color: white; border-radius: 4px; padding: 8px 12px; cursor: pointer; text-decoration: none; font-size: 13px; }
+    button.secondary, .button.secondary { background: transparent; color: #1d5952; }
+    button:disabled { opacity: .5; cursor: default; }
+    .toolbar .spacer { flex: 1; }
+    .notice { border-left: 4px solid #c36c2f; background: #fff8f0; padding: 11px 14px; font-size: 13px; margin-bottom: 18px; }
+    .table-wrap { overflow-x: auto; border: 1px solid #d5dfdc; background: white; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e5ebe8; text-align: left; padding: 11px 12px; vertical-align: middle; }
+    th { background: #eaf0ee; color: #3f5853; font-size: 12px; font-weight: 650; }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: #f7faf8; }
+    td:first-child { font-weight: 600; max-width: 340px; overflow-wrap: anywhere; }
+    .tag { display: inline-block; min-width: 74px; padding: 3px 7px; border-radius: 3px; background: #e8efed; color: #335d56; text-align: center; }
+    .tag.pending { background: #f4ede4; color: #875523; }
+    .tag.failed { background: #f7e7e3; color: #9c4436; }
+    dialog { width: min(720px, calc(100vw - 24px)); border: 1px solid #c6d4cf; border-radius: 6px; padding: 0; box-shadow: 0 24px 80px #10272240; }
+    dialog::backdrop { background: #112e2c88; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid #e1e8e5; }
+    h2 { font-size: 17px; margin: 0; }
+    .dialog-body { padding: 20px; }
+    .media { display: flex; gap: 12px; overflow-x: auto; margin-bottom: 18px; }
+    figure { margin: 0; flex: 1; min-width: 210px; }
+    figure img, figure video { display: block; width: 100%; max-height: 230px; object-fit: contain; background: #e4e9e6; }
+    figcaption { font-size: 12px; margin: 5px 0; color: #59706a; }
+    .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .scores label, .field { display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
+    .field { margin-top: 15px; }
+    textarea { min-height: 90px; resize: vertical; }
+    .dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid #e1e8e5; }
+    #message { color: #9c4436; font-size: 12px; margin-right: auto; }
+    @media (max-width: 620px) {
+      .scores { grid-template-columns: 1fr; }
+      main { padding: 16px 12px; }
+      header { padding: 18px 12px; }
+      .table-wrap { overflow: visible; }
+      table, tbody { display: block; min-width: 0; }
+      thead { display: none; }
+      tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid #d5dfdc; }
+      tbody tr:last-child { border-bottom: 0; }
+      td { min-width: 0; padding: 9px 12px; border: 0; overflow-wrap: anywhere; }
+      td:first-child { grid-column: 1 / -1; max-width: none; padding-top: 14px; }
+      td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: #59706a; font-size: 11px; font-weight: 500; }
+      td:last-child { display: flex; align-items: end; }
+      td:last-child::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1>PixelClone 内部评审</h1><p>跨案例复刻验证 · 匿名组别</p></header>
+  <main>
+    <div id="notice" class="notice"></div>
+    <div class="toolbar">
+      <label for="batch">批次</label><select id="batch"><option value="1">首批 4 例</option><option value="2">扩展 8 例</option><option value="all">全部</option></select>
+      <label for="case">案例</label><select id="case"><option value="all">全部案例</option></select>
+      <span class="spacer"></span>
+      <button class="secondary" id="reveal" title="完成首批反馈后显示组别对应关系">揭示组别</button>
+      <a class="button secondary" href="/api/export" download>导出备份</a>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>案例</th><th>组别</th><th>重复</th><th>运行状态</th><th>完成率</th><th>人工反馈</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </main>
+  <dialog id="review"><form method="dialog" id="reviewForm">
+    <div class="dialog-head"><h2 id="reviewTitle"></h2><button class="secondary" value="cancel" aria-label="关闭">×</button></div>
+    <div class="dialog-body">
+      <div id="media" class="media"></div>
+      <div class="scores"><label>视觉评分<input name="visualScore" type="number" min="0" max="100"></label><label>完成度评分<input name="completenessScore" type="number" min="0" max="100"></label><label>动效评分<input name="motionScore" type="number" min="0" max="100"></label></div>
+      <label class="field">是否接受<select name="accept"><option value="">尚未决定</option><option value="true">接受</option><option value="false">不接受</option></select></label>
+      <label class="field">评论<textarea name="comment"></textarea></label>
+    </div>
+    <div class="dialog-actions"><span id="message"></span><button type="button" class="secondary" id="cancel">取消</button><button type="button" id="save">保存反馈</button></div>
+  </form></dialog>
+  <script>
+    const $ = id => document.getElementById(id);
+    let data, selected;
+    const score = value => value == null ? '' : String(value);
+    const add = (parent, tag, value, label) => { const node = document.createElement(tag); node.textContent = value; if (label) node.dataset.label = label; parent.append(node); return node; };
+    async function load() {
+      data = await (await fetch('/api/data')).json();
+      $('notice').textContent = data.title !== 'frozen' ? '实验仍在准备中。动态参考尚未冻结，当前没有正式成绩。' : '人工反馈独立于机器指标；未明确接受的运行不计为成功。';
+      const cases = [...new Set(data.runs.map(run => run.caseId))];
+      $('case').replaceChildren(new Option('全部案例', 'all'), ...cases.map(item => new Option(item, item)));
+      render();
+    }
+    function render() {
+      $('rows').replaceChildren();
+      for (const run of data.runs.filter(item => ($('batch').value === 'all' || String(item.batch) === $('batch').value) && ($('case').value === 'all' || item.caseId === $('case').value))) {
+        const tr = document.createElement('tr');
+        add(tr, 'td', run.caseId, '案例');
+        add(tr, 'td', run.label, '组别');
+        add(tr, 'td', String(run.repeat), '重复');
+        const status = add(tr, 'td', '', '运行状态');
+        const badge = add(status, 'span', run.status === 'not-started' ? '待运行' : run.status);
+        badge.className = 'tag ' + (run.status === 'not-started' ? 'pending' : run.status === 'complete' ? '' : 'failed');
+        add(tr, 'td', run.completion == null ? '待评测' : `${Math.round(run.completion * 100)}%`, '完成率');
+        add(tr, 'td', run.review ? (run.review.accept === true ? '接受' : run.review.accept === false ? '不接受' : '已保存，未决定') : '待反馈', '人工反馈');
+        const action = add(tr, 'td', '');
+        const button = add(action, 'button', run.review ? '修改' : '评分');
+        button.disabled = run.status === 'not-started';
+        button.onclick = () => openReview(run);
+        $('rows').append(tr);
+      }
+    }
+    function mediaItem(label, url, type = '') {
+      if (!url) return;
+      const figure = document.createElement('figure');
+      const media = document.createElement(['.mp4', '.webm'].includes(type) ? 'video' : 'img');
+      media.src = url;
+      if (media.tagName === 'VIDEO') media.controls = true;
+      figure.append(media);
+      const caption = add(figure, 'figcaption', '');
+      const link = add(caption, 'a', `${label} · 查看原图`);
+      link.href = media.src;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      $('media').append(figure);
+    }
+    function openReview(run) {
+      selected = run;
+      $('reviewTitle').textContent = `${run.caseId} · ${run.label} · 第 ${run.repeat} 次`;
+      $('media').replaceChildren();
+      mediaItem('参考', run.reference);
+      mediaItem('实现', run.artifact, run.artifactType);
+      for (const key of ['visualScore', 'completenessScore', 'motionScore']) $('reviewForm').elements[key].value = score(run.review?.[key]);
+      $('reviewForm').elements.accept.value = run.review?.accept == null ? '' : String(run.review.accept);
+      $('reviewForm').elements.comment.value = run.review?.comment ?? '';
+      $('message').textContent = '';
+      $('review').showModal();
+    }
+    $('save').onclick = async () => {
+      const form = $('reviewForm').elements;
+      const payload = { runId: selected.id, accept: form.accept.value === '' ? null : form.accept.value === 'true', comment: form.comment.value };
+      for (const key of ['visualScore', 'completenessScore', 'motionScore']) payload[key] = form[key].value === '' ? null : Number(form[key].value);
+      const response = await fetch('/api/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!response.ok) { $('message').textContent = (await response.json()).error; return; }
+      $('review').close(); await load();
+    };
+    $('cancel').onclick = () => $('review').close();
+    $('batch').onchange = render;
+    $('case').onchange = render;
+    $('reveal').onclick = async () => {
+      const response = await fetch('/api/reveal');
+      const result = await response.json();
+      alert(response.ok ? result.map(item => `${item.label}: ${item.skill}`).join('\n') : result.error);
+    };
+    load().catch(error => { $('notice').textContent = error.message; });
+  </script>
+</body>
+</html>

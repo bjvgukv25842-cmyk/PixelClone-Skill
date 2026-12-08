@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "caseId": "DesignBench:generation/vanilla/1/1.png",
+  "reference": "benchmarks/references/designbench/vanilla-1.png",
+  "referenceSha256": "385c2bf5d1f471c47412339885b91670eb1869daf0396e8912f1fb2a4fc2e8b7",
+  "viewport": { "width": 1349, "height": 1057, "deviceScaleFactor": 1 },
+  "framework": "vanilla",
+  "task": "Recreate the complete visible Detroit: Become Human wallpaper page from the supplied screenshot using plain HTML, CSS, and JavaScript. The screenshot is the only reference.",
+  "requirements": [
+    { "id": "header", "description": "The large blue lowercase page title, white upper band, blue divider, and small navigation row match the screenshot." },
+    { "id": "dense-content", "description": "The unusually dense mixed wallpaper and cookie copy fills the central page area with the shown line spacing and wrapping." },
+    { "id": "links-and-footer", "description": "The blue linked terms near the bottom and full-width blue footer appear in the shown positions." },
+    { "id": "typography-and-color", "description": "Title scale, body type, black copy, blue accents, and white background match the image." },
+    { "id": "reference-assets", "description": "The title, copy, links, and footer are rendered as page elements, not a screenshot image." }
+  ],
+  "regions": [
+    { "name": "title-band", "x": 0, "y": 0, "width": 1349, "height": 233 },
+    { "name": "navigation", "x": 0, "y": 233, "width": 1349, "height": 47 },
+    { "name": "dense-body", "x": 0, "y": 280, "width": 1349, "height": 695 },
+    { "name": "footer", "x": 0, "y": 975, "width": 1349, "height": 82 }
+  ],
+  "anchors": [
+    { "name": "title", "x": 154, "y": 65 },
+    { "name": "blue-rule", "x": 0, "y": 230 },
+    { "name": "navigation-start", "x": 154, "y": 250 },
+    { "name": "body-start", "x": 0, "y": 285 },
+    { "name": "footer-start", "x": 0, "y": 975 }
+  ],
+  "keyLineBreaks": ["detroit: become human wallpaper", "Design and Maintenance", "Service", "detroit: become human wallpaper 2021"],
+  "functionalScope": "The image only evidences the visible page state; do not score unseen downloads, cookie actions, or mobile behavior."
+}

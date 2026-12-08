@@ -15,8 +15,11 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "e695f32dac67b1d4ee321ec52ed5af98820bdf45f7d639d2458b254549625a5a",
-      "localReference": "work\\holdout-inputs\\00.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/design2code-hard/g0.png",
+      "specPath": "benchmarks/specs/design2code-g0.json",
+      "specSha256": "0f565cc7865811d5c40239f9235256e6d17d650f2115e6a7b19ace5df34bf8fb",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 1
     },
     {
       "id": "Design2Code-HARD:g20.png",
@@ -29,8 +32,9 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "0ef277ee10917f22966f71114665302e334fd4d88917526db1017fd248aa827c",
-      "localReference": "work\\holdout-inputs\\01.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/design2code-hard/g20.png",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 2
     },
     {
       "id": "Design2Code-HARD:g40.png",
@@ -43,8 +47,9 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "bc8e08e088269f3bafea9724a4e41413058d31577481ce5df0d746e667900c7d",
-      "localReference": "work\\holdout-inputs\\02.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/design2code-hard/g40.png",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 2
     },
     {
       "id": "Design2Code-HARD:g60.png",
@@ -57,8 +62,9 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "91a8a8bf998a0c2570f76e5787cff25767912ad8a374c145790dc3be29795d4f",
-      "localReference": "work\\holdout-inputs\\03.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/design2code-hard/g60.png",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 2
     },
     {
       "id": "DesignBench:generation/vanilla/1/1.png",
@@ -71,8 +77,9 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "385c2bf5d1f471c47412339885b91670eb1869daf0396e8912f1fb2a4fc2e8b7",
-      "localReference": "work\\holdout-inputs\\04.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/designbench/vanilla-1.png",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 2
     },
     {
       "id": "DesignBench:generation/react/1/1.png",
@@ -85,8 +92,11 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "94c9d71d270790b42b82094805839e566e725381a1ec9b884909b2ebfbe59976",
-      "localReference": "work\\holdout-inputs\\05.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/designbench/react-1.png",
+      "specPath": "benchmarks/specs/designbench-react-1.json",
+      "specSha256": "1bfed5282ccf96aa61990eaa7636ff6accba86b7dab541d1b7e39081bf6ff468",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 1
     },
     {
       "id": "DesignBench:generation/vue/1/1.png",
@@ -99,8 +109,9 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "6aaad601481af324468a36208597727f6780b10839aca226ea3f034acb338446",
-      "localReference": "work\\holdout-inputs\\06.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/designbench/vue-1.png",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 2
     },
     {
       "id": "DesignBench:generation/angular/1/1.png",
@@ -113,8 +124,9 @@
       "inputTrack": "screenshot-only",
       "referenceCodeAllowed": false,
       "sha256": "2ddc1bf29a2d11da1f9c4306643d6405ad201fbf846b3031ba6f527683a9c03c",
-      "localReference": "work\\holdout-inputs\\07.png",
-      "snapshotStatus": "downloaded-uninspected"
+      "localReference": "benchmarks/references/designbench/angular-1.png",
+      "snapshotStatus": "downloaded-uninspected",
+      "batch": 2
     },
     {
       "id": "neutomni-preloader",
@@ -124,7 +136,8 @@
       "status": "pending",
       "inputTrack": "website-resources",
       "snapshotStatus": "not-yet-captured",
-      "source": "https://www.physera.ai/research/animation"
+      "source": "https://www.physera.ai/research/animation",
+      "batch": 1
     },
     {
       "id": "palmo-scroll",
@@ -134,7 +147,8 @@
       "status": "pending",
       "inputTrack": "website-resources",
       "snapshotStatus": "not-yet-captured",
-      "source": "https://www.physera.ai/research/animation"
+      "source": "https://www.physera.ai/research/animation",
+      "batch": 2
     },
     {
       "id": "pixel-menu",
@@ -144,7 +158,8 @@
       "status": "pending",
       "inputTrack": "website-resources",
       "snapshotStatus": "not-yet-captured",
-      "source": "https://www.physera.ai/research/animation"
+      "source": "https://www.physera.ai/research/animation",
+      "batch": 1
     },
     {
       "id": "kavieng-cards",
@@ -154,7 +169,8 @@
       "status": "pending",
       "inputTrack": "website-resources",
       "snapshotStatus": "not-yet-captured",
-      "source": "https://www.physera.ai/research/animation"
+      "source": "https://www.physera.ai/research/animation",
+      "batch": 2
     }
   ]
 }

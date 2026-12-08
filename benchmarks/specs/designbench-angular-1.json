@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "caseId": "DesignBench:generation/angular/1/1.png",
+  "reference": "benchmarks/references/designbench/angular-1.png",
+  "referenceSha256": "2ddc1bf29a2d11da1f9c4306643d6405ad201fbf846b3031ba6f527683a9c03c",
+  "viewport": { "width": 1522, "height": 1695, "deviceScaleFactor": 1 },
+  "framework": "angular",
+  "task": "Recreate the entire visible Angular calendar Kitchen sink demo page from the supplied screenshot using Angular. The screenshot is the only reference; do not infer calendar behavior beyond the shown state.",
+  "requirements": [
+    { "id": "site-header", "description": "The Angular calendar top navigation and links match the shown horizontal layout." },
+    { "id": "demo-shell", "description": "The main Kitchen sink panel, live-demo and code tabs, action button, and right sidebar retain their visible placement." },
+    { "id": "calendar", "description": "The May 2025 month header, seven-column weekday grid, date numbers, dots, badges, and dark multi-day event strip match the image." },
+    { "id": "event-editor", "description": "The Edit events heading and four-row table retain the shown inputs, color swatches, dates, and delete buttons." },
+    { "id": "sidebar", "description": "The ad area, search field, and long list of demo links match the visible density and wrapping." },
+    { "id": "reference-assets", "description": "Calendar cells, labels, controls, and links are rendered as page elements, not a screenshot image." }
+  ],
+  "regions": [
+    { "name": "site-header", "x": 0, "y": 0, "width": 1522, "height": 58 },
+    { "name": "demo-heading-and-tabs", "x": 12, "y": 70, "width": 1175, "height": 114 },
+    { "name": "calendar-controls-and-grid", "x": 29, "y": 199, "width": 1140, "height": 710 },
+    { "name": "event-editor", "x": 29, "y": 981, "width": 1140, "height": 310 },
+    { "name": "sidebar", "x": 1203, "y": 70, "width": 309, "height": 1625 }
+  ],
+  "anchors": [
+    { "name": "site-title", "x": 12, "y": 20 },
+    { "name": "main-panel", "x": 12, "y": 70 },
+    { "name": "kitchen-sink-heading", "x": 29, "y": 86 },
+    { "name": "calendar-title", "x": 537, "y": 207 },
+    { "name": "calendar-grid", "x": 29, "y": 301 },
+    { "name": "editor-heading", "x": 29, "y": 989 },
+    { "name": "sidebar-start", "x": 1203, "y": 70 }
+  ],
+  "keyLineBreaks": ["Kitchen sink", "May 2025", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Edit events"],
+  "functionalScope": "Only the visible month and editor state is evidenced; do not score unseen calendar navigation, drag behavior, form submission, or responsive behavior."
+}

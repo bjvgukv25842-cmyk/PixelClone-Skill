@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "caseId": "DesignBench:generation/vue/1/1.png",
+  "reference": "benchmarks/references/designbench/vue-1.png",
+  "referenceSha256": "6aaad601481af324468a36208597727f6780b10839aca226ea3f034acb338446",
+  "viewport": { "width": 1268, "height": 7927, "deviceScaleFactor": 1 },
+  "framework": "vue",
+  "task": "Recreate the complete visible Storyblok Joyful Headless marketing page from the supplied screenshot using Vue. The screenshot is the only reference; do not infer unseen interaction states.",
+  "requirements": [
+    { "id": "header-and-hero", "description": "The compact white navigation and pale-blue hero contain the shown headline, copy, calls to action, rating, and gray media placeholder." },
+    { "id": "benefits-and-testimonials", "description": "The three-column benefits, video placeholder, and paired dark testimonial panel match the visible composition." },
+    { "id": "audience-and-cases", "description": "Developer, Marketer, Enterprise, and customer-story sections retain the shown arrangement, surfaces, and text flow." },
+    { "id": "labs-and-proof", "description": "Storyblok Labs, the three proof cards, and the two final calls to action appear in the shown order." },
+    { "id": "footer", "description": "The multi-column navigation footer, brand, copyright, and social marks match the image." },
+    { "id": "reference-assets", "description": "Text, controls, and card content are page elements; gray media placeholders remain placeholders rather than invented imagery." }
+  ],
+  "regions": [
+    { "name": "navigation", "x": 0, "y": 0, "width": 1268, "height": 152 },
+    { "name": "hero", "x": 0, "y": 152, "width": 1268, "height": 1084 },
+    { "name": "benefits-and-video", "x": 32, "y": 1236, "width": 1204, "height": 945 },
+    { "name": "testimonials-and-audiences", "x": 32, "y": 2181, "width": 1204, "height": 1500 },
+    { "name": "customer-stories", "x": 32, "y": 3681, "width": 1204, "height": 1360 },
+    { "name": "labs-and-proof", "x": 32, "y": 5041, "width": 1204, "height": 2030 },
+    { "name": "final-cta-and-footer", "x": 32, "y": 7071, "width": 1204, "height": 856 }
+  ],
+  "anchors": [
+    { "name": "brand", "x": 32, "y": 50 },
+    { "name": "hero-background-start", "x": 0, "y": 152 },
+    { "name": "hero-headline", "x": 225, "y": 239 },
+    { "name": "hero-media", "x": 32, "y": 598 },
+    { "name": "benefits-heading", "x": 362, "y": 1289 },
+    { "name": "testimonials", "x": 32, "y": 2181 }
+  ],
+  "keyLineBreaks": ["Joyful Headless runs circles around", "your bloated, old-school CMS", "What's Joyful Headless?", "One platform for the whole team", "Storyblok Labs", "Joy awaits."],
+  "functionalScope": "Only the visible page state is evidenced; do not score unseen navigation, video playback, or mobile behavior."
+}

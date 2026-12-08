@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "preparation",
+  "name": "PixelClone v0.3 held-out reconstruction evaluation",
+  "sourceThread": "01a1872f-6e72-7582-9fa0-bfedcf4e232b",
+  "baselineCommit": "91bca5dd9df9156eb6a4ee33ac7861695b93db70",
+  "candidate": {
+    "status": "frozen",
+    "branch": "progress/pixelclone-v0.3-2026-11-13",
+    "commit": "252c55ea4a3072cd41d7e0a369b4c24c22effd3c",
+    "skillPath": "skills/pixel-perfect-reference-ui-zh/SKILL.md",
+    "skillSha256": "39da515f77a05a0d575e4ba23ff12b6b49ea898af762f578dd4a9af4b0697875",
+    "packagePath": "progress/packages/pixelclone-skills-v0.3-candidate.zip",
+    "packageSha256": "aeeff019ac0c5f945f813f06843c4667818397394915c460fa8e882478967890",
+    "toolkitPath": "toolkit"
+  },
+  "groups": [
+    { "id": "A", "reviewLabel": "组 1", "skill": "none" },
+    { "id": "B", "reviewLabel": "组 2", "skill": "baseline" },
+    { "id": "C", "reviewLabel": "组 3", "skill": "candidate" }
+  ],
+  "batchOneCaseIds": [
+    "Design2Code-HARD:g0.png",
+    "DesignBench:generation/react/1/1.png",
+    "neutomni-preloader",
+    "pixel-menu"
+  ],
+  "environment": {
+    "model": "gpt-6-astra",
+    "reasoningSettings": "medium",
+    "browserVersion": "145.0.7632.6",
+    "codexCliVersion": "0.164.0",
+    "operatingSystem": "Linux",
+    "deviceScaleFactor": 1,
+    "desktop": { "width": 1440, "height": 900 },
+    "touch": { "width": 390, "height": 844 }
+  },
+  "budgets": {
+    "staticMinutes": 30,
+    "dynamicMinutes": 60,
+    "maxCorrections": 2,
+    "maxInfrastructureRetries": 1
+  },
+  "acceptance": {
+    "pixelmatchThreshold": 0.1,
+    "maximumDifferenceFraction": 0.01,
+    "maximumAnchorErrorCssPx": 2,
+    "eventTimeToleranceMsMinimum": 100,
+    "eventTimeToleranceFraction": 0.05,
+    "scrollTriggerToleranceFraction": 0.02,
+    "humanAcceptanceRequired": true
+  },
+  "inputRules": {
+    "static": "Only the locked screenshot, its dimensions, and the task instructions.",
+    "dynamic": "Screenshots, timestamped recordings, action traces, original visual assets, observable layout, actual fonts, and computed styles.",
+    "prohibited": [
+      "reference application JavaScript",
+      "source maps",
+      "reference stylesheet implementation",
+      "shader source",
+      "complete network archives containing prohibited code",
+      "reference screenshot sequences used as responsive animation",
+      "whole-image text, buttons, or menus"
+    ],
+    "renderAuditEnabled": false
+  }
+}
