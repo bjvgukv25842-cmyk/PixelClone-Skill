@@ -221,4 +221,4 @@ A live one-repeat Pixel Melbourne check at `captures/qualification/2026-11-15T11
 
 代码审阅指出，失败的必需剪切动作没有参与最终资格判定，且原视频请求只有满足 Range 请求条件时才应允许将 net::ERR_ABORTED 作为诊断事件。现在资格记录会拒绝失败的 cut-along-line 动作；请求分类会核对媒体类型、精确原视频 URL、取消原因和合法单段 Range 头。对应回归测试先在旧实现上复现失败，修复后评测层测试为 89/89 通过。
 
-真实资格结果仍以最新保存的桌面和触屏诊断为准，剪切稳定性、Pixel Melbourne 动态路径、完整录像转场标注和人工审片仍未达标。桌面默认左向右、触屏默认右向左只是当前探索配置，尚未证明可稳定触发。Python 单测在开发机因 Python 3.10 且缺少 Pillow/fontTools 未能启动；GitHub Actions 的 Python 3.12 检查待本次同步后复核。正式运行仍为 0/40。
+真实资格结果仍以最新保存的桌面和触屏诊断为准，剪切稳定性、Pixel Melbourne 动态路径、完整录像转场标注和人工审片仍未达标。桌面默认左向右、触屏默认右向左只是当前探索配置，尚未证明可稳定触发。Python 单测在开发机因 Python 3.10 且缺少 Pillow/fontTools 未能启动；GitHub Actions run #5（48019085565）已在提交 0fcd735 上通过 Python 3.12 依赖安装和仓库 Node/Python 测试。正式运行仍为 0/40。

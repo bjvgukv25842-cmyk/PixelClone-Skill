@@ -108,5 +108,5 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 
 - 代码审阅发现剪切动作失败后仍可能继续被末帧判定，以及非 Range 的原视频取消请求可能被误分类。现在必需剪切动作失败会令资格记录失败；只有目标原视频 URL 上带合法单段字节范围的媒体请求因 net::ERR_ABORTED 取消时才记为诊断事件。两项回归测试先在旧实现上失败，修复后通过。
 - 最新验证：评测层 Node 测试 89/89，仓库 Node 测试 19/19，skill 包一致性检查通过，git diff --check 通过。
-- 开发机 Python 为 3.10.12，且缺少 Pillow 与 fontTools；本地 Python 测试无法导入测试模块。开发机没有 Python 3.11 或 3.12，GitHub Actions 的 Python 3.12 检查将在本次同步后复核。
+- 开发机 Python 为 3.10.12，且缺少 Pillow 与 fontTools；本地 Python 测试无法导入测试模块。GitHub Actions run #5（48019085565）已在提交 0fcd735 上通过依赖安装、仓库 Node/Python 测试和 skill 包一致性检查。
 - node benchmarks/verify.mjs 仍报告 preparation、12 个案例、40 次计划运行、输入不可冻结、正式运行不可执行。动态参考未冻结，正式运行继续为 0/40。本轮未修改根 README 或冻结 v0.3 skill。
