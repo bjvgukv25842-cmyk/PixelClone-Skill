@@ -238,3 +238,11 @@ A live one-repeat Pixel Melbourne check at `captures/qualification/2026-11-15T11
 Windows 浏览器能在 Pixel Melbourne 嵌入页播放一段 Vimeo 视频，媒体处于 readyState 4、时长 1.68 秒；跨域 Blob 不能通过素材导出工具取回。这不构成资格采集，未生成引用输入包或录像。
 
 没有正式运行开始。独立、受隔离的执行环境仍未建立，Neutomni 与 Pixel Melbourne 的动态输入仍未冻结，评测保持 preparation 和 0/40。后续需要可创建私有进程视图并允许受控模型请求的运行环境，以及可审计的 Pixel Melbourne 媒体采集通路。
+
+## 2026-12-08 Windows 本机执行尝试
+
+按用户要求在 Windows 本机继续评估。Docker Desktop 已启动，但其 Dashboard 明确报告未检测到虚拟化支持，容器 Engine 为 stopped。WMI 显示当前 Windows 运行在虚拟化环境中，虚拟 CPU 未暴露固件虚拟化、SLAT 或 VM monitor 扩展；WSL 与 Virtual Machine Platform 可选功能均显示为 disabled。DISM 查询需要提升权限，因此没有尝试启用 Windows 组件、安装 WSL 或改变系统/固件设置。
+
+Windows 本机 Codex CLI 的只读模型探针返回 `OK`。这仅验证主机侧请求能完成，不能证明请求在每个独立运行的隔离执行环境中完成。Pixel Melbourne 的 Vimeo iframe 在浏览器内能播放，但跨域 Blob 导出被页面资源打包工具拒绝，故没有得到可审计视频素材，也未产生资格采集记录。
+
+当前评测仍处于 preparation，12 个案例、40 次计划运行、正式运行 0/40。冻结 v0.3 skill 与根 README 保持未修改。启动 Windows Docker/Linux 隔离需要管理员/IT 将所需虚拟化能力暴露给本机并启用 WSL/Virtual Machine Platform。

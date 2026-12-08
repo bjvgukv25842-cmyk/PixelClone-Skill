@@ -125,3 +125,10 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 - Windows 本机 Codex CLI 的只读探针收到模型回复 OK。Codex CLI 沙箱执行针对自建测试进程的单项查询时，命令未启动，执行层报告 app runtime provisioning service unavailable。Windows 本机 Docker daemon 不可连接，WSL 未安装发行版，因此目前没有可验证的 Windows 隔离执行环境。
 - Windows 浏览器在 Pixel Melbourne 页面内播放了一个 Vimeo iframe 视频，但跨域 Blob 无法通过页面素材导出接口取回；该检查没有生成资格录像或输入包。
 - 上述均为运行环境诊断，不计正式运行。两项动态参考仍未冻结，验证器仍报告 preparation、12 个案例、40 次计划、0/40 正式运行。本轮没有修改冻结 v0.3 skill、根 README、案例分母或门槛。
+
+## Windows 本机隔离环境复查（2026-12-08）
+
+- 按用户要求在 Windows 本机继续检查。工作副本已快进到 GitHub 进度分支 `f5359c3`，当前基线与远端一致。
+- Docker Desktop 4.102.0 已安装并启动界面，但 Dashboard 报告未检测到虚拟化支持，Engine 为 stopped。Windows WMI 显示当前为虚拟化环境，`VirtualizationFirmwareEnabled`、`SecondLevelAddressTranslationExtensions` 和 `VMMonitorModeExtensions` 均为 false。WSL 与 Virtual Machine Platform 组件的 InstallState 为 2（disabled）；查询 Windows 可选功能详情需提升权限。没有安装 WSL、启用系统组件或修改固件/安全设置。
+- Windows Codex CLI 的模型探针成功返回 `OK`，但正式评测仍缺乏可验证的隔离执行环境。浏览器内 Vimeo 视频播放成功，但页面资源打包无法导出跨域 Blob 视频，不能用作冻结参考素材。
+- 正式运行仍为 0/40，状态保持 preparation。动态参考输入与进程隔离门槛均未通过。根 README、冻结 v0.3 skill、案例分母和接受阈值未修改。
