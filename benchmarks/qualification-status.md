@@ -229,4 +229,4 @@ A live one-repeat Pixel Melbourne check at `captures/qualification/2026-11-15T11
 
 使用原始视频和已记录主机映射，对 Neutomni 桌面、触屏各采集三次，证据位于 captures/qualification/2026-12-08T08-38-28-914Z/。桌面 2/3 通过末态红色比例门槛，触屏 1/3 通过。两次触屏失败都在首次短距离移动后发生 trusted pointercancel，其余路径没有被记录为持续触摸拖动。这说明当前 CDP 模拟触屏序列在该页面上被浏览器取消，不能作为有效、稳定的触屏参考输入。全部失败记录继续保留，不纳入冻结输入。Neutomni 和 Pixel Melbourne 动态输入仍未冻结，独立模型请求探测在 45 秒内未返回，正式运行保持 0/40。
 
-最新评测层测试为 90/90，仓库 Node 测试 19/19，skill 包一致性和静态差异检查通过。此前 GitHub Actions 已完成 Python 3.12 全流程，当前手势方向更新仍需远端 CI 核验。
+最新评测层测试为 90/90，仓库 Node 测试 19/19，skill 包一致性和静态差异检查通过。GitHub Actions run #7（48023435100）已完成 Python 3.12 全流程，并在当前手势方向提交上通过。
