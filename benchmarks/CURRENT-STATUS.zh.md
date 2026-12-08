@@ -117,3 +117,11 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 - 使用已审计原视频与 CloudFront 主机映射，在 captures/qualification/2026-12-08T08-38-28-914Z/ 进行桌面、触屏各三次探索。桌面末态通过 2/3，触屏通过 1/3。其余记录全部保留。
 - 触屏失败轨迹在第一次 18 px 移动后约 35 ms 出现 trusted pointercancel，后续移动没有进入输入轨迹；同一轮桌面轨迹记录完整。该模拟触屏流当前无法证明与真实触屏手势等价，Neutomni 仍未资格通过。不得把已通过的单次桌面或触屏结果当作冻结参考。
 - 当前方向回归测试先在旧默认配置下失败，再在修正后通过。评测层 Node 测试现为 90/90；根仓库 Node 测试 19/19，skill 包检查通过。GitHub Actions run #7（48023435100）已在当前手势默认提交上通过依赖安装、仓库 Node/Python 测试和 skill 包一致性检查。正式运行仍为 0/40。
+
+## 可用执行环境复查（2026-12-08）
+
+- 远端 EvaluationLossSlave 的 user/PID/mount namespace 创建返回 Operation not permitted，bwrap 也返回同一错误；Docker CLI 没有 daemon socket，runc/ctr 没有 containerd socket，PID 1 为 supervisord。远端模型探针 90 秒超时。
+- 备用 LogsimSlave 可创建 user 与 PID namespace，但只读和默认可写的 procfs 挂载都返回 cannot mount proc read-only；其 Docker、Podman、bwrap 不存在，Codex CLI 登录状态为未登录，Vimeo HTTPS 连接重置。
+- Windows 本机 Codex CLI 的只读探针收到模型回复 OK。Codex CLI 沙箱执行针对自建测试进程的单项查询时，命令未启动，执行层报告 app runtime provisioning service unavailable。Windows 本机 Docker daemon 不可连接，WSL 未安装发行版，因此目前没有可验证的 Windows 隔离执行环境。
+- Windows 浏览器在 Pixel Melbourne 页面内播放了一个 Vimeo iframe 视频，但跨域 Blob 无法通过页面素材导出接口取回；该检查没有生成资格录像或输入包。
+- 上述均为运行环境诊断，不计正式运行。两项动态参考仍未冻结，验证器仍报告 preparation、12 个案例、40 次计划、0/40 正式运行。本轮没有修改冻结 v0.3 skill、根 README、案例分母或门槛。

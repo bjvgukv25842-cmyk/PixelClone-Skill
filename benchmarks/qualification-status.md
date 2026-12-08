@@ -230,3 +230,11 @@ A live one-repeat Pixel Melbourne check at `captures/qualification/2026-11-15T11
 使用原始视频和已记录主机映射，对 Neutomni 桌面、触屏各采集三次，证据位于 captures/qualification/2026-12-08T08-38-28-914Z/。桌面 2/3 通过末态红色比例门槛，触屏 1/3 通过。两次触屏失败都在首次短距离移动后发生 trusted pointercancel，其余路径没有被记录为持续触摸拖动。这说明当前 CDP 模拟触屏序列在该页面上被浏览器取消，不能作为有效、稳定的触屏参考输入。全部失败记录继续保留，不纳入冻结输入。Neutomni 和 Pixel Melbourne 动态输入仍未冻结，独立模型请求探测在 45 秒内未返回，正式运行保持 0/40。
 
 最新评测层测试为 90/90，仓库 Node 测试 19/19，skill 包一致性和静态差异检查通过。GitHub Actions run #7（48023435100）已完成 Python 3.12 全流程，并在当前手势方向提交上通过。
+
+## 2026-12-08 执行环境复查
+
+为寻找可完成资格和正式运行的隔离环境，复核 EvaluationLossSlave、LogsimSlave 与 Windows 本机。EvaluationLossSlave 拒绝创建 user namespace，且没有可连接的 Docker/containerd 服务。LogsimSlave 虽能创建 user 与 PID namespace，但在临时 mount namespace 内挂载 procfs（只读或默认可写）都被拒绝。Windows 本机 Docker daemon 未运行，WSL 无发行版；本机 Codex CLI 的最小模型请求返回 OK，但沙箱命令在启动前因 app runtime provisioning service unavailable 失败。
+
+Windows 浏览器能在 Pixel Melbourne 嵌入页播放一段 Vimeo 视频，媒体处于 readyState 4、时长 1.68 秒；跨域 Blob 不能通过素材导出工具取回。这不构成资格采集，未生成引用输入包或录像。
+
+没有正式运行开始。独立、受隔离的执行环境仍未建立，Neutomni 与 Pixel Melbourne 的动态输入仍未冻结，评测保持 preparation 和 0/40。后续需要可创建私有进程视图并允许受控模型请求的运行环境，以及可审计的 Pixel Melbourne 媒体采集通路。
