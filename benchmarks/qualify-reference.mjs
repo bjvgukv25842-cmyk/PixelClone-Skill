@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, copyFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { redIntroFraction, pixelSplashFraction } from './qualification-image.mjs';
-import { captureFailure } from './qualification-record.mjs';
+import { captureFailure, classifyReferenceRequestFailure } from './qualification-record.mjs';
 import { captureBrowserInput, writeReferenceEvidence } from './reference-evidence.mjs';
-import { createOriginalAssetCollector } from './reference-assets.mjs';
+import { createOriginalAssetCollector, makeLocalMediaResponse } from './reference-assets.mjs';
 import { root } from './experiment.mjs';
+import { cutLineCoordinates } from './qualification-geometry.mjs';
 
 const cases = {
   neutomni: { url: 'https://neutomni.com/', kind: 'autoplay' },
@@ -20,11 +21,16 @@ const selected = process.argv[2] ?? 'all';
 const repeats = Number(process.argv[3] ?? 3);
 const session = new Date().toISOString().replace(/[:.]/g, '-');
 const hostMap = process.env.PIXELCLONE_REFERENCE_HOST_MAP ?? '';
-const gestureMode = process.env.PIXELCLONE_NEUTOMNI_GESTURE === '1';
-const cutDirection = process.env.PIXELCLONE_NEUTOMNI_CUT_DIRECTION ?? 'right-to-left';
+const gestureMode = process.env.PIXELCLONE_NEUTOMNI_GESTURE !== '0';
+const desktopCutDirection = process.env.PIXELCLONE_NEUTOMNI_CUT_DIRECTION ?? 'left-to-right';
+const touchCutDirection = process.env.PIXELCLONE_NEUTOMNI_TOUCH_CUT_DIRECTION ?? 'right-to-left';
+const postCutWaitMs = Number(process.env.PIXELCLONE_NEUTOMNI_POST_CUT_WAIT_MS ?? 8000);
+const originalNeutomniMediaUrl = 'https://pub-72fbbd6aa7d54a70b04aaa87235f19c9.r2.dev/Scene-2%20(1)%20(1).mp4';
+const localNeutomniMediaPath = process.env.PIXELCLONE_NEUTOMNI_MEDIA_PATH ?? '';
 if (selected !== 'all' && !cases[selected]) throw new Error('Usage: node benchmarks/qualify-reference.mjs [all|neutomni|pixel] [repeats]');
 if (!Number.isInteger(repeats) || repeats < 1 || repeats > 3) throw new Error('Repeats must be 1-3');
-if (!['left-to-right', 'right-to-left'].includes(cutDirection)) throw new Error('Invalid cut direction');
+if (![desktopCutDirection, touchCutDirection].every(direction => ['left-to-right', 'right-to-left'].includes(direction))) throw new Error('Invalid cut direction');
+if (!Number.isInteger(postCutWaitMs) || postCutWaitMs < 2500 || postCutWaitMs > 30000) throw new Error('Post-cut wait must be an integer from 2500 to 30000 ms');
 const hostRules = hostMap ? hostMap.split(',').map(rule => {
   const [host, address, extra] = rule.split('=');
   if (extra || !['cdn.jsdelivr.net', 'd3e54v103j8qbb.cloudfront.net'].includes(host) ||
@@ -39,14 +45,21 @@ if (new Set(hostRules.map(rule => rule.split(' ')[1])).size !== hostRules.length
 }
 
 const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+const localNeutomniMediaBuffer = localNeutomniMediaPath ? readFileSync(localNeutomniMediaPath) : null;
+const localNeutomniMediaSha256 = localNeutomniMediaBuffer ? createHash('sha256').update(localNeutomniMediaBuffer).digest('hex') : null;
+if (localNeutomniMediaSha256 && localNeutomniMediaSha256 !== 'ff48405b52e34ae0b9f41cbede19cb7d9af9099b59d7cc35148817e128b36cfd') {
+  throw new Error('Local Neutomni media must match the audited original asset');
+}
 
 async function cutAlongLine(page, context, deviceName, dir, start, events) {
+  const direction = deviceName === 'touch' ? touchCutDirection : desktopCutDirection;
   const viewport = viewports[deviceName];
-  const left = Math.round(viewport.width * 0.08);
-  const right = Math.round(viewport.width * 0.94);
-  const from = { x: cutDirection === 'left-to-right' ? left : right, y: Math.round(viewport.height * 0.6) };
-  const to = { x: cutDirection === 'left-to-right' ? right : left, y: from.y };
-  const steps = 20;
+  const scissors = await page.locator('.scissors').first().boundingBox();
+  const topCover = await page.locator('.top_cover').first().boundingBox();
+  if (!scissors || !topCover) throw new Error('Cut gesture controls are not visible');
+  const { from, to } = cutLineCoordinates({ viewport, scissors, topCover, direction });
+  events.push({ type: 'cut-gesture-geometry', device: deviceName, direction, from, to });
+  const steps = deviceName === 'desktop' ? 40 : 20;
   const cdp = deviceName === 'touch' ? await context.newCDPSession(page) : null;
   try {
     if (cdp) {
@@ -62,8 +75,11 @@ async function cutAlongLine(page, context, deviceName, dir, start, events) {
       } else {
         await page.mouse.move(point.x, point.y);
       }
-      if (step % 5 === 0) await snapshot(page, dir, `cut-${step * 5}-percent`, start, events);
-      await page.waitForTimeout(30);
+      if (step % 5 === 0) events.push({
+        type: 'cut-progress', percent: step * 5,
+        elapsedMs: Math.round(performance.now() - start), ...point
+      });
+      await page.waitForTimeout(deviceName === 'touch' ? 30 : 15);
     }
     if (cdp) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -164,16 +180,27 @@ async function capture(browser, caseName, deviceName, repeat) {
   });
   const page = await context.newPage();
   const assetCollector = createOriginalAssetCollector(page, dir);
+  if (caseName === 'neutomni' && localNeutomniMediaBuffer) {
+    assetCollector.addOriginalAsset({
+      buffer: localNeutomniMediaBuffer, sourceUrl: originalNeutomniMediaUrl,
+      resourceType: 'media', contentType: 'video/mp4'
+    });
+  }
   const events = [];
   const start = performance.now();
   const input = await captureBrowserInput(page, Date.now());
   let failure = null;
   page.on('pageerror', error => events.push({ type: 'page-error', elapsedMs: Math.round(performance.now() - start), message: error.message }));
-  page.on('requestfailed', request => events.push({
-    type: 'resource-failure', elapsedMs: Math.round(performance.now() - start),
-    host: new URL(request.url()).hostname, resourceType: request.resourceType(),
-    error: request.failure()?.errorText
-  }));
+  page.on('requestfailed', request => {
+    const requestError = request.failure()?.errorText;
+    const type = classifyReferenceRequestFailure({
+      url: request.url(), resourceType: request.resourceType(),
+      range: request.headers().range ?? null, error: requestError
+    }, caseName === 'neutomni' && localNeutomniMediaBuffer ? originalNeutomniMediaUrl : null);
+    events.push({ type, elapsedMs: Math.round(performance.now() - start),
+      host: new URL(request.url()).hostname, resourceType: request.resourceType(),
+      range: request.headers().range ?? null, error: requestError });
+  });
   page.on('response', response => {
     const resourceType = response.request().resourceType();
     if (response.status() >= 400 && ['image', 'font', 'media', 'stylesheet'].includes(resourceType)) {
@@ -182,14 +209,24 @@ async function capture(browser, caseName, deviceName, repeat) {
     }
   });
   try {
+    if (caseName === 'neutomni' && localNeutomniMediaPath) {
+      await page.route(originalNeutomniMediaUrl, route => {
+        if (route.request().resourceType() !== 'media') return route.continue();
+        const mediaResponse = makeLocalMediaResponse(localNeutomniMediaBuffer, route.request().headers().range ?? null);
+        events.push({ type: 'original-media-routed', elapsedMs: Math.round(performance.now() - start),
+          range: route.request().headers().range ?? null, status: mediaResponse.status, sha256: localNeutomniMediaSha256 });
+        return route.fulfill(mediaResponse);
+      });
+    }
     if (!await action(events, start, 'navigate', () => page.goto(target.url, { waitUntil: 'commit', timeout: 45000 }))) {
       throw new Error('Navigation failed');
     }
     const pageStart = performance.now();
     let endPath;
+    const gestureCapture = target.kind === 'autoplay' && gestureMode;
     const times = target.kind === 'autoplay'
-      ? gestureMode
-        ? [['initial', 0], ['early', 500], ['middle', 1500], ['settled', 4500], ['pre-cut', 9000]]
+      ? gestureCapture
+        ? []
         : [['initial', 0], ['early', 500], ['middle', 1500], ['settled', 4500], ['nine-seconds', 9000], ['fifteen-seconds', 15000], ['end', 25000]]
       : [['initial', 0], ['early', 500], ['middle', 1500], ['settled', 4500], ['end', 9000]];
     for (const [label, time] of times) {
@@ -197,14 +234,15 @@ async function capture(browser, caseName, deviceName, repeat) {
       endPath = await snapshot(page, dir, label, start, events);
     }
     if (target.kind === 'autoplay') {
-      if (gestureMode) {
+      if (gestureCapture) {
+        await page.waitForTimeout(Math.max(0, 1500 - (performance.now() - pageStart)));
         await action(events, start, 'cut-along-line', () => cutAlongLine(page, context, deviceName, dir, start, events));
-        await page.waitForTimeout(2500);
+        await page.waitForTimeout(postCutWaitMs);
         endPath = await snapshot(page, dir, 'end', start, events);
       }
       const fraction = redIntroFraction(endPath);
       events.push({ type: 'visual-qualification', name: 'intro-ended', elapsedMs: Math.round(performance.now() - start), redIntroFraction: fraction });
-      if (fraction > 0.5) throw new Error(`Intro still covers viewport at end (red fraction ${fraction.toFixed(3)})`);
+      if (fraction > 0.5) throw new Error('Intro still covers viewport at end (' + fraction.toFixed(3) + ')');
     }
     if (target.kind === 'menu') {
       const ready = await action(events, start, 'wait-menu-ready', () => page.getByRole('button', { name: /menu/i }).first().waitFor({ state: 'visible', timeout: 15000 }));
@@ -275,9 +313,11 @@ async function capture(browser, caseName, deviceName, repeat) {
     failure = captureFailure(failure, events, [], assetCollection);
     writeFileSync(resolve(dir, 'qualification.json'), `${JSON.stringify({
       case: caseName, device: deviceName, repeat, url: target.url,
-      captureMode: target.kind === 'menu' ? 'locked-menu' : gestureMode ? `exploratory-cut-gesture-${cutDirection}` : 'locked-autoplay',
+      captureMode: target.kind === 'menu' ? 'locked-menu' : gestureMode ? `cut-along-line-${deviceName === 'touch' ? touchCutDirection : desktopCutDirection}` : 'autoplay-diagnostic',
+      postCutWaitMs: gestureMode ? postCutWaitMs : null,
       capturedAt: new Date().toISOString(), browserVersion: browser.version(),
       hostMap: hostMap || null,
+      mediaRoute: caseName === 'neutomni' && localNeutomniMediaPath ? { sourceUrl: originalNeutomniMediaUrl, sha256: localNeutomniMediaSha256 } : null,
       viewport: { ...viewport, deviceScaleFactor: 1 }, elapsedMs: Math.round(performance.now() - start),
       status: failure ? 'qualification-failed' : 'captured-unreviewed', failure, events, evidence, assetCollection
     }, null, 2)}\n`);

@@ -14,11 +14,47 @@ const mimeExtensions = new Map([
 ]);
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 
+export function makeLocalMediaResponse(buffer, rangeHeader, contentType = 'video/mp4') {
+  if (!Buffer.isBuffer(buffer)) throw new Error('Local media must be a Buffer');
+  const size = buffer.length;
+  const commonHeaders = { 'accept-ranges': 'bytes', 'content-type': contentType };
+  if (!rangeHeader) {
+    return { status: 200, headers: { ...commonHeaders, 'content-length': String(size) }, body: buffer };
+  }
+  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader);
+  const invalid = () => ({
+    status: 416,
+    headers: { ...commonHeaders, 'content-range': `bytes */${size}`, 'content-length': '0' },
+    body: Buffer.alloc(0)
+  });
+  if (!match || (!match[1] && !match[2])) return invalid();
+  let start;
+  let end;
+  if (!match[1]) {
+    const suffixLength = Number(match[2]);
+    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) return invalid();
+    start = Math.max(0, size - suffixLength);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] ? Number(match[2]) : size - 1;
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= size || end < start) return invalid();
+    end = Math.min(end, size - 1);
+  }
+  const body = buffer.subarray(start, end + 1);
+  return {
+    status: 206,
+    headers: { ...commonHeaders, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(body.length) },
+    body
+  };
+}
+
 export function createOriginalAssetCollector(page, output, { maxBytes = 50 * 1024 * 1024, waitMs = 15000 } = {}) {
   const directory = resolve(output, 'assets');
   const files = new Map();
   const excluded = [];
   const rejected = [];
+  const localSources = new Set();
   const pending = [];
   let sealed = false;
   let finishing;
@@ -36,6 +72,7 @@ export function createOriginalAssetCollector(page, output, { maxBytes = 50 * 102
     const extension = extname(url.pathname).toLowerCase() || mimeExtensions.get(contentType);
     if (!allowed.has(extension)) return;
     const source = `${url.origin}${url.pathname}`;
+    if (localSources.has(source)) return;
     if (response.status() === 206 || response.headers()['content-range']) {
       excluded.push({ source, reason: 'partial response cannot be frozen as a complete asset' });
       return;
@@ -73,6 +110,28 @@ export function createOriginalAssetCollector(page, output, { maxBytes = 50 * 102
   const onResponse = response => { pending.push(collect(response)); };
   page.on('response', onResponse);
   return {
+    addOriginalAsset({ buffer, sourceUrl, resourceType, contentType }) {
+      if (sealed) throw new Error('Cannot add an original asset after collection is sealed');
+      if (!Buffer.isBuffer(buffer) || !buffer.length || buffer.length > maxBytes) {
+        throw new Error('Local original asset is empty or exceeds the size limit');
+      }
+      const url = new URL(sourceUrl);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Original asset needs an HTTP source URL');
+      const source = `${url.origin}${url.pathname}`;
+      const normalizedType = contentType.split(';')[0].trim().toLowerCase();
+      const extension = extname(url.pathname).toLowerCase() || mimeExtensions.get(normalizedType);
+      if (!allowed.has(extension)) throw new Error('Original asset type is not allowed');
+      const failures = auditAssetBuffer(buffer, extension);
+      if (failures.length) throw new Error(`Original asset failed input audit: ${failures.join(', ')}`);
+      const digest = sha256(buffer);
+      const name = `${digest}${extension}`;
+      if (!files.has(name)) {
+        writeFileSync(resolve(directory, name), buffer);
+        files.set(name, { path: name, sha256: digest, source, contentType: normalizedType, resourceType });
+      }
+      localSources.add(source);
+      return { path: name, sha256: digest, source };
+    },
     finish() {
       finishing ??= finish();
       return finishing;

@@ -131,7 +131,7 @@
     {
       "id": "neutomni-preloader",
       "url": "https://neutomni.com/",
-      "trigger": "autoplay",
+      "trigger": "cut-along-line",
       "role": "held-out",
       "status": "pending",
       "inputTrack": "website-resources",
@@ -171,6 +171,16 @@
       "snapshotStatus": "not-yet-captured",
       "source": "https://www.physera.ai/research/animation",
       "batch": 2
+    }
+  ],
+  "preRunAmendments": [
+    {
+      "date": "2026-12-08",
+      "caseId": "neutomni-preloader",
+      "field": "trigger",
+      "previous": "autoplay",
+      "updated": "cut-along-line",
+      "reason": "The approved cross-case plan and observed preloader both specify a user cut-along-line gesture. The lock value autoplay did not describe the evaluated interaction and caused qualification attempts to omit the required action. No runs had started when corrected."
     }
   ]
 }

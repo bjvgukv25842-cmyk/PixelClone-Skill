@@ -1,6 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { captureFailure } from './qualification-record.mjs';
+import { captureFailure, classifyReferenceRequestFailure } from './qualification-record.mjs';
+
+test('only cancelled requests to the verified local original media are diagnostic', () => {
+  const url = 'https://example.test/video.mp4';
+  assert.equal(classifyReferenceRequestFailure({
+    url, resourceType: 'media', range: 'bytes=0-1023', error: 'net::ERR_ABORTED'
+  }, url), 'local-original-media-range-cancelled');
+  assert.equal(classifyReferenceRequestFailure({
+    url, resourceType: 'media', error: 'net::ERR_ABORTED'
+  }, url), 'resource-failure');
+  assert.equal(classifyReferenceRequestFailure({
+    url: 'https://other.test/video.mp4', resourceType: 'media', error: 'net::ERR_ABORTED'
+  }, url), 'resource-failure');
+  assert.equal(classifyReferenceRequestFailure({
+    url, resourceType: 'media', error: 'net::ERR_CONNECTION_RESET'
+  }, url), 'resource-failure');
+  assert.equal(classifyReferenceRequestFailure({
+    url, resourceType: 'script', error: 'net::ERR_ABORTED'
+  }, url), 'resource-failure');
+  assert.equal(classifyReferenceRequestFailure({
+    url, resourceType: 'media', error: 'net::ERR_ABORTED'
+  }, null), 'resource-failure');
+});
+
+test('a failed required cut gesture disqualifies the reference capture', () => {
+  const failure = captureFailure(null, [
+    { type: 'action', name: 'cut-along-line', result: 'failed', error: 'drag timed out' }
+  ]);
+  assert.match(failure, /cut-along-line/);
+});
 
 test('late page and resource errors disqualify a completed reference capture', () => {
   assert.equal(captureFailure(null, [{ type: 'snapshot' }]), null);

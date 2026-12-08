@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
-import { createOriginalAssetCollector } from './reference-assets.mjs';
+import { createOriginalAssetCollector, makeLocalMediaResponse } from './reference-assets.mjs';
 
 function response(url, type, body, contentType = 'application/octet-stream') {
   return {
@@ -24,6 +24,27 @@ async function withCollector(check, options) {
   finally { rmSync(output, { recursive: true, force: true }); }
 }
 
+test('local media routing preserves single byte-range response semantics', () => {
+  const original = Buffer.from('0123456789');
+  const complete = makeLocalMediaResponse(original, null);
+  assert.equal(complete.status, 200);
+  assert.equal(complete.headers['content-length'], '10');
+  assert.deepEqual(complete.body, original);
+  const range = makeLocalMediaResponse(original, 'bytes=2-5');
+  assert.equal(range.status, 206);
+  assert.equal(range.headers['content-range'], 'bytes 2-5/10');
+  assert.equal(range.headers['content-length'], '4');
+  assert.deepEqual(range.body, Buffer.from('2345'));
+  const suffix = makeLocalMediaResponse(original, 'bytes=-3');
+  assert.equal(suffix.status, 206);
+  assert.equal(suffix.headers['content-range'], 'bytes 7-9/10');
+  assert.deepEqual(suffix.body, Buffer.from('789'));
+  const unsatisfiable = makeLocalMediaResponse(original, 'bytes=12-');
+  assert.equal(unsatisfiable.status, 416);
+  assert.equal(unsatisfiable.headers['content-range'], 'bytes */10');
+  assert.equal(unsatisfiable.body.length, 0);
+});
+
 test('reference assets include only audited original binary resources with redacted source URLs', async () => {
   await withCollector(async (page, collector) => {
     const png = PNG.sync.write(new PNG({ width: 1, height: 1 }));
@@ -39,6 +60,24 @@ test('reference assets include only audited original binary resources with redac
     assert.ok(manifest.files.some(file => file.source === 'https://example.test/image.png'));
     assert.ok(manifest.files.some(file => file.source === 'https://example.test/font.woff2'));
     assert.ok(!readFileSync(result.manifestPath, 'utf8').includes('private-token'));
+  });
+});
+
+test('verified local originals satisfy a browser response whose body is unavailable', async () => {
+  await withCollector(async (page, collector) => {
+    const original = PNG.sync.write(new PNG({ width: 1, height: 1 }));
+    const sourceUrl = 'https://example.test/image.png?temporary-signature=secret';
+    collector.addOriginalAsset({ buffer: original, sourceUrl, resourceType: 'image', contentType: 'image/png' });
+    const unavailable = response(sourceUrl, 'image', null, 'image/png');
+    unavailable.body = async () => { throw new Error('Fulfilled response body is unavailable'); };
+    page.emit('response', unavailable);
+    const result = await collector.finish();
+    const manifest = JSON.parse(readFileSync(result.manifestPath, 'utf8'));
+    assert.equal(result.count, 1);
+    assert.deepEqual(result.excluded, []);
+    assert.deepEqual(result.auditFailures, []);
+    assert.equal(manifest.files[0].source, 'https://example.test/image.png');
+    assert.deepEqual(readFileSync(join(result.directory, manifest.files[0].path)), original);
   });
 });
 

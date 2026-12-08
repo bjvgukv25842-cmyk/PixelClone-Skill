@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "draft",
-  "createdAt": "2026-11-15T08:19:04.678Z",
+  "createdAt": "2026-12-08T05:45:35.131Z",
   "blockers": [
     "neutomni-preloader: dynamic reference is not frozen",
     "pixel-menu: dynamic reference is not frozen"
@@ -151,7 +151,7 @@
     {
       "id": "neutomni-preloader",
       "url": "https://neutomni.com/",
-      "trigger": "autoplay",
+      "trigger": "cut-along-line",
       "role": "held-out",
       "status": "pending",
       "inputTrack": "website-resources",

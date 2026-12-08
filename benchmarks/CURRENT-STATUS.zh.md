@@ -95,3 +95,18 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 - GitHub Actions toolkit-tests 在 f31de02 上完成并通过，运行记录：https://github.com/bjvgukv25842-cmyk/PixelClone-Skill/actions/runs/47982305233。工具与仓库测试、Python 测试及 skill 包一致性检查均已通过；CI 通过不改变正式运行计数。
 - 继续尝试使用用户与 PID 命名空间挂载私有 procfs，mount propagation 操作仍被主机拒绝。Landlock 仅开放 /proc/self 和 /proc/thread-self 时，定向检查可以阻止读取 /proc/1/cmdline，但 Chromium 随后因无法读取 /proc/self/maps 和 /proc/sys/fs/inotify/max_user_watches 而退出。该试验已撤销，启动器恢复到已验证通过的版本。
 - 当前配置的独立模型端点返回 401，隔离运行凭据没有通过验证；Vimeo 媒体连接仍被重置。首批动态参考未冻结，正式实验继续为 **0/40**。开始正式运行仍需要可用的独立模型凭据、可读取参考媒体的网络路径，以及能提供私有进程视图的执行环境。
+
+## Neutomni 触发方式与媒体回放复核（2026-12-08）
+
+- 对照已批准的 docs/plans/2026-11-13-cross-case-validation.md 和目标页面实际“CUT ALONG LINE”控件，发现案例锁把 Neutomni 触发方式记为 autoplay。首批尚无正式运行，因此在运行前将 benchmarks/holdout.lock.json 修正为 cut-along-line，并记录修订理由；案例身份、输入权限、阈值、预算和 A/B/C 计划不变。草稿 manifest 已 refresh，状态仍为 draft。
+- 通过 Cloudflare 公共 DNS 解析 d3e54v103j8qbb.cloudfront.net 并为诊断浏览器固定地址 18.65.199.118，可取得原站 jQuery，HTTP 200。取回完整原始视频 46,887,246 字节，SHA-256 ff48405b52e34ae0b9f41cbede19cb7d9af9099b59d7cc35148817e128b36cfd，ffprobe 显示 2880×1600、H.264、38.484 秒。采集器现在只对这个完整哈希视频响应浏览器的精确媒体 URL 请求，支持单一 byte range，并把原始字节纳入素材哈希和格式审计；相应单元测试通过。
+- 自动入场模式在固定映射下仍不满足任务交互语义，正式资格采集改为剪切诊断，桌面默认左向右、触屏默认右向左；这两种方向配置均未通过稳定性资格检查。页面上观察到剪刀位于 .scissors 包围盒、剪切线由 .top_cover 边界形成，因此新增几何函数按实际布局计算手势坐标，结束观察等待改为 8 秒。不同起始尝试仍显示不稳定：一次三次重复中桌面 2/3 通过，触屏 1/3 通过；进一步采用边界几何后的一次桌面和触屏均未触发。失败帧和输入轨迹都保存在 benchmarks/captures/qualification/，不挑选成功帧作为资格通过。
+- 最新基准验证仍为 preparation，12 个案例／40 次计划，readyToFreezeInputs=false、readyForFormalRuns=false。Neutomni 手势时序和重复稳定性未合格，Pixel Melbourne 动态参考未冻结；独立模型认证仍返回 401，Vimeo 连接重置，/proc 私有视图仍不可用。正式计数保持 0/40。
+- 最新工具测试 85/85、仓库 Node 测试 19/19、Python 测试 6/6，skill 包一致性检查通过。测试只验证采集与证据逻辑，不代表参考输入已资格通过。
+
+## 本次审阅修正与验证（2026-12-08）
+
+- 代码审阅发现剪切动作失败后仍可能继续被末帧判定，以及非 Range 的原视频取消请求可能被误分类。现在必需剪切动作失败会令资格记录失败；只有目标原视频 URL 上带合法单段字节范围的媒体请求因 net::ERR_ABORTED 取消时才记为诊断事件。两项回归测试先在旧实现上失败，修复后通过。
+- 最新验证：评测层 Node 测试 89/89，仓库 Node 测试 19/19，skill 包一致性检查通过，git diff --check 通过。
+- 开发机 Python 为 3.10.12，且缺少 Pillow 与 fontTools；本地 Python 测试无法导入测试模块。开发机没有 Python 3.11 或 3.12，GitHub Actions 的 Python 3.12 检查将在本次同步后复核。
+- node benchmarks/verify.mjs 仍报告 preparation、12 个案例、40 次计划运行、输入不可冻结、正式运行不可执行。动态参考未冻结，正式运行继续为 0/40。本轮未修改根 README 或冻结 v0.3 skill。
