@@ -18,6 +18,14 @@ test('cut gesture follows the rendered scissor and cover boundary on desktop and
   }), { from: { x: 20, y: 505 }, to: { x: 386, y: 505 } });
 });
 
+test('default touch cut follows the page rightward arrow', () => {
+  assert.deepEqual(cutLineCoordinates({
+    viewport: { width: 390, height: 844 },
+    scissors: { x: 0, y: 481.09, width: 27.296875, height: 21.3125 },
+    topCover: { x: 0, y: 0, width: 390, height: 506.390625 }
+  }), { from: { x: 20, y: 505 }, to: { x: 386, y: 505 } });
+});
+
 test('cut gesture follows the configured reverse direction', () => {
   assert.deepEqual(cutLineCoordinates({
     viewport: { width: 1440, height: 900 },

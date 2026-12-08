@@ -107,6 +107,13 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 ## 本次审阅修正与验证（2026-12-08）
 
 - 代码审阅发现剪切动作失败后仍可能继续被末帧判定，以及非 Range 的原视频取消请求可能被误分类。现在必需剪切动作失败会令资格记录失败；只有目标原视频 URL 上带合法单段字节范围的媒体请求因 net::ERR_ABORTED 取消时才记为诊断事件。两项回归测试先在旧实现上失败，修复后通过。
-- 最新验证：评测层 Node 测试 89/89，仓库 Node 测试 19/19，skill 包一致性检查通过，git diff --check 通过。
+- 最新验证：评测层 Node 测试 90/90，仓库 Node 测试 19/19，skill 包一致性检查通过，git diff --check 通过。
 - 开发机 Python 为 3.10.12，且缺少 Pillow 与 fontTools；本地 Python 测试无法导入测试模块。GitHub Actions run #5（48019085565）已在提交 0fcd735 上通过依赖安装、仓库 Node/Python 测试和 skill 包一致性检查。
 - node benchmarks/verify.mjs 仍报告 preparation、12 个案例、40 次计划运行、输入不可冻结、正式运行不可执行。动态参考未冻结，正式运行继续为 0/40。本轮未修改根 README 或冻结 v0.3 skill。
+
+## Neutomni 触屏手势复核（2026-12-08）
+
+- 检视 captures/qualification/2026-12-08T07-49-15-799Z/ 的原始截图后，发现触屏提示箭头向右，但诊断默认方向当时设为右向左。方向默认值和几何单测已修正为左向右。
+- 使用已审计原视频与 CloudFront 主机映射，在 captures/qualification/2026-12-08T08-38-28-914Z/ 进行桌面、触屏各三次探索。桌面末态通过 2/3，触屏通过 1/3。其余记录全部保留。
+- 触屏失败轨迹在第一次 18 px 移动后约 35 ms 出现 trusted pointercancel，后续移动没有进入输入轨迹；同一轮桌面轨迹记录完整。该模拟触屏流当前无法证明与真实触屏手势等价，Neutomni 仍未资格通过。不得把已通过的单次桌面或触屏结果当作冻结参考。
+- 当前方向回归测试先在旧默认配置下失败，再在修正后通过。评测层 Node 测试现为 90/90；根仓库 Node 测试 19/19，skill 包检查通过。本轮 GitHub Actions 已在前一提交上通过，当前手势默认更新的 CI 将另行核验。正式运行仍为 0/40。

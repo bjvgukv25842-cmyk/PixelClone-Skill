@@ -1,4 +1,4 @@
-export function cutLineCoordinates({ viewport, scissors, topCover, direction }) {
+export function cutLineCoordinates({ viewport, scissors, topCover, direction = 'left-to-right' }) {
   if (!['left-to-right', 'right-to-left'].includes(direction)) {
     throw new Error('Invalid cut direction');
   }

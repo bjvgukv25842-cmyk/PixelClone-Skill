@@ -23,7 +23,7 @@ const session = new Date().toISOString().replace(/[:.]/g, '-');
 const hostMap = process.env.PIXELCLONE_REFERENCE_HOST_MAP ?? '';
 const gestureMode = process.env.PIXELCLONE_NEUTOMNI_GESTURE !== '0';
 const desktopCutDirection = process.env.PIXELCLONE_NEUTOMNI_CUT_DIRECTION ?? 'left-to-right';
-const touchCutDirection = process.env.PIXELCLONE_NEUTOMNI_TOUCH_CUT_DIRECTION ?? 'right-to-left';
+const touchCutDirection = process.env.PIXELCLONE_NEUTOMNI_TOUCH_CUT_DIRECTION ?? 'left-to-right';
 const postCutWaitMs = Number(process.env.PIXELCLONE_NEUTOMNI_POST_CUT_WAIT_MS ?? 8000);
 const originalNeutomniMediaUrl = 'https://pub-72fbbd6aa7d54a70b04aaa87235f19c9.r2.dev/Scene-2%20(1)%20(1).mp4';
 const localNeutomniMediaPath = process.env.PIXELCLONE_NEUTOMNI_MEDIA_PATH ?? '';
