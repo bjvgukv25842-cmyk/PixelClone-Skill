@@ -88,3 +88,10 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 - 开发机当前可访问两个目标首页，但 Vimeo TLS 连接仍被重置。当前 shell 中 CODEX_ACCESS_TOKEN、OPENAI_API_KEY 均未设置，Codex CLI 状态为未登录；先前隔离模型请求因 FunCloud 账户余额不足而失败。正式运行必须在恢复可用且可控的独立模型通道后进行，不得复用当前维护会话的认证。
 - Python 依赖测试尚未运行：开发机只有 Python 3.10，而锁定的 Pillow 13.0.0 和 fontTools 4.68.0 要求 Python 3.11 或以上；本机无法从包索引下载依赖。CI 目标 Python 为 3.12，后续应在满足锁定版本的环境完成验证。
 - 本轮没有修改 v0.3 skill、根目录 README、案例身份、评分阈值或全局安装。待配置可用的独立模型通道和满足资格的动态参考后，才可继续冻结首批并开展 16 次对照；之后还需完成剩余 24 次并收齐评审。
+
+## GitHub 同步与隔离复核（2026-12-08）
+
+- 开发机上的 61 个已提交文件已同步到 progress/pixelclone-v0.3-2026-11-13。GitHub 提交 f31de02 的递归文件树为 381 项；逐项比较的 61 个变更文件，其 Git blob SHA 与开发机提交完全一致。原有 6c7f233 和 1ce5932 提交对象未通过 Git pack 推送，GitHub 侧以新的同步提交记录了相同文件树；本地原提交保存在 backup/pixelclone-local-1ce5932 分支，工作分支已对齐到远端 f31de02。两份 experiment.manifest.json.pre-refresh 备份未上传。
+- GitHub Actions toolkit-tests 在 f31de02 上完成并通过，运行记录：https://github.com/bjvgukv25842-cmyk/PixelClone-Skill/actions/runs/47982305233。工具与仓库测试、Python 测试及 skill 包一致性检查均已通过；CI 通过不改变正式运行计数。
+- 继续尝试使用用户与 PID 命名空间挂载私有 procfs，mount propagation 操作仍被主机拒绝。Landlock 仅开放 /proc/self 和 /proc/thread-self 时，定向检查可以阻止读取 /proc/1/cmdline，但 Chromium 随后因无法读取 /proc/self/maps 和 /proc/sys/fs/inotify/max_user_watches 而退出。该试验已撤销，启动器恢复到已验证通过的版本。
+- 当前配置的独立模型端点返回 401，隔离运行凭据没有通过验证；Vimeo 媒体连接仍被重置。首批动态参考未冻结，正式实验继续为 **0/40**。开始正式运行仍需要可用的独立模型凭据、可读取参考媒体的网络路径，以及能提供私有进程视图的执行环境。
