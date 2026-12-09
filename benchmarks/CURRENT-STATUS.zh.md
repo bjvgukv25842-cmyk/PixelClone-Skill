@@ -138,8 +138,9 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 - 按用户要求继续在 Windows 工作副本推进。WMI 显示 `Microsoft-Windows-Subsystem-Linux` 与 `VirtualMachinePlatform` 的 InstallState 均为 2；`wsl --status` 要求安装。Docker CLI 无法连接 Desktop Engine。CPU 查询未暴露固件虚拟化、SLAT 或 VM monitor mode，当前账号不是管理员。本轮没有安装 Windows 可选组件或更改系统设置。
 - 锁定版本 Chromium 145.0.7632.6 已在独立本地缓存启动并成功生成 WebM。原生 Playwright 安装器在组件解压阶段长期无进展，后续资格检查使用单独恢复并验证的缓存。
 - Neutomni 原视频以 46,887,246 字节完整取回，哈希与已审计文件一致。2026-12-09T06-35-34-202Z 的桌面和触屏各三次切割均成功，原视频与站点素材审计无排除项。桌面末帧最大差异为 0.60%；触屏为 4.04%，超过锁定 1% 门槛。记录均为 `captured-unreviewed`，没有人工录像转场审阅或冻结资格决定，故 Neutomni 仍不可冻结。
+- 触屏末帧的成对差异像素约有 92%–99% 位于视口下缘可见的项目预览区。页眉没有差异，主标题附近只占少量差异。项目预览画面在各次采集间变化，整帧仍超出稳定门槛。
 - Pixel Melbourne 三个完整 Webflow MP4 已本地校验并由资格采集器按精确 URL 路由，文件均可解码。采集同时观察到 Vimeo 分段媒体响应，部分响应不构成完整原始视频且无法通过 MP4 完整性审计，Pixel 仍未资格通过。没有把分段媒体或失败结果当作完整参考输入。
-- Pixel 的额外三次桌面与触屏诊断仍不能形成资格包：桌面素材审计失败 3/3，触屏 2/3 失败。即使按诊断模式比较已采集画面，桌面 end 最大差异为 2.85%，触屏 end 为 19.62%、menu-open 为 41.58%，均高于 1% 门槛。
+- Pixel 的额外三次桌面与触屏诊断中，桌面素材审计失败 3/3，触屏失败 2/3。诊断模式下的最大画面差异为桌面末态 2.85%、触屏末态 19.62% 和触屏菜单打开 41.58%，均高于 1% 门槛。
 - 修复 Windows 上 `node benchmarks/verify.mjs` 导入 Linux 专用启动器路径而提前失败的问题；将固定执行就绪状态移入独立模块，并保留启动器原导出。增加行尾属性，避免 Windows 检出改写静态规范和冻结候选的 SHA-256 输入。资格采集器可用经过 SHA-256 与 MP4 签名验证的本地媒体 manifest 路由完整视频。
 - `node benchmarks/verify.mjs` 可在 Windows 输出 12 个案例、40 次计划运行及 8 张静态图哈希，输入状态仍因 Neutomni 与 Pixel Melbourne 动态参考未冻结而为 false；正式运行仍不可执行，计数为 0/40。根 README 与冻结 v0.3 skill 未修改。资格包和执行隔离条件仍未满足。
-- 本机已执行的仓库 Node 测试 19/19、评测定向回归 29/29、媒体清单与取消请求回归 14/14、Python 测试 6/6、skill 包一致性检查均通过。评测完整浏览器测试还依赖 Linux `ffprobe` 或 FFmpeg；Windows 当前缺少相同执行路径，因此没有据不完整测试集宣称评测全套通过。
+- 本机的仓库 Node 测试 19/19、评测子集 62/62、Python 测试 6/6 和 skill 包一致性检查均通过。完整评测套件含 Linux Landlock 测试，以及依赖完整 FFmpeg 或 `ffprobe` 的录像夹具和解码测试。这些项目仍需在具备相应依赖的环境验证。
