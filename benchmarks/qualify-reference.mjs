@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { redIntroFraction, pixelSplashFraction } from './qualification-image.mjs';
 import { captureFailure, classifyReferenceRequestFailure } from './qualification-record.mjs';
 import { captureBrowserInput, writeReferenceEvidence } from './reference-evidence.mjs';
-import { createOriginalAssetCollector, makeLocalMediaResponse } from './reference-assets.mjs';
+import { createOriginalAssetCollector, makeLocalMediaResponse, readLocalOriginalMediaManifest } from './reference-assets.mjs';
 import { root } from './experiment.mjs';
 import { cutLineCoordinates } from './qualification-geometry.mjs';
 
@@ -27,6 +27,7 @@ const touchCutDirection = process.env.PIXELCLONE_NEUTOMNI_TOUCH_CUT_DIRECTION ??
 const postCutWaitMs = Number(process.env.PIXELCLONE_NEUTOMNI_POST_CUT_WAIT_MS ?? 8000);
 const originalNeutomniMediaUrl = 'https://pub-72fbbd6aa7d54a70b04aaa87235f19c9.r2.dev/Scene-2%20(1)%20(1).mp4';
 const localNeutomniMediaPath = process.env.PIXELCLONE_NEUTOMNI_MEDIA_PATH ?? '';
+const pixelMediaManifestPath = process.env.PIXELCLONE_PIXEL_MEDIA_MANIFEST ?? '';
 if (selected !== 'all' && !cases[selected]) throw new Error('Usage: node benchmarks/qualify-reference.mjs [all|neutomni|pixel] [repeats]');
 if (!Number.isInteger(repeats) || repeats < 1 || repeats > 3) throw new Error('Repeats must be 1-3');
 if (![desktopCutDirection, touchCutDirection].every(direction => ['left-to-right', 'right-to-left'].includes(direction))) throw new Error('Invalid cut direction');
@@ -47,6 +48,7 @@ if (new Set(hostRules.map(rule => rule.split(' ')[1])).size !== hostRules.length
 const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 const localNeutomniMediaBuffer = localNeutomniMediaPath ? readFileSync(localNeutomniMediaPath) : null;
 const localNeutomniMediaSha256 = localNeutomniMediaBuffer ? createHash('sha256').update(localNeutomniMediaBuffer).digest('hex') : null;
+const localPixelMedia = pixelMediaManifestPath ? readLocalOriginalMediaManifest(pixelMediaManifestPath) : [];
 if (localNeutomniMediaSha256 && localNeutomniMediaSha256 !== 'ff48405b52e34ae0b9f41cbede19cb7d9af9099b59d7cc35148817e128b36cfd') {
   throw new Error('Local Neutomni media must match the audited original asset');
 }
@@ -186,6 +188,9 @@ async function capture(browser, caseName, deviceName, repeat) {
       resourceType: 'media', contentType: 'video/mp4'
     });
   }
+  if (caseName === 'pixel') {
+    for (const media of localPixelMedia) assetCollector.addOriginalAsset(media);
+  }
   const events = [];
   const start = performance.now();
   const input = await captureBrowserInput(page, Date.now());
@@ -196,7 +201,10 @@ async function capture(browser, caseName, deviceName, repeat) {
     const type = classifyReferenceRequestFailure({
       url: request.url(), resourceType: request.resourceType(),
       range: request.headers().range ?? null, error: requestError
-    }, caseName === 'neutomni' && localNeutomniMediaBuffer ? originalNeutomniMediaUrl : null);
+    }, [
+      ...(caseName === 'neutomni' && localNeutomniMediaBuffer ? [originalNeutomniMediaUrl] : []),
+      ...(caseName === 'pixel' ? localPixelMedia.map(media => media.sourceUrl) : [])
+    ]);
     events.push({ type, elapsedMs: Math.round(performance.now() - start),
       host: new URL(request.url()).hostname, resourceType: request.resourceType(),
       range: request.headers().range ?? null, error: requestError });
@@ -217,6 +225,22 @@ async function capture(browser, caseName, deviceName, repeat) {
           range: route.request().headers().range ?? null, status: mediaResponse.status, sha256: localNeutomniMediaSha256 });
         return route.fulfill(mediaResponse);
       });
+    }
+    if (caseName === 'pixel' && localPixelMedia.length) {
+      for (const media of localPixelMedia) {
+        const source = new URL(media.sourceUrl);
+        await page.route(url => {
+          const requested = new URL(url);
+          return requested.origin === source.origin && requested.pathname === source.pathname;
+        }, route => {
+          if (route.request().resourceType() !== 'media') return route.continue();
+          const mediaResponse = makeLocalMediaResponse(media.buffer, route.request().headers().range ?? null, media.contentType);
+          events.push({ type: 'original-media-routed', elapsedMs: Math.round(performance.now() - start),
+            sourceUrl: media.sourceUrl, range: route.request().headers().range ?? null,
+            status: mediaResponse.status, sha256: media.sha256 });
+          return route.fulfill(mediaResponse);
+        });
+      }
     }
     if (!await action(events, start, 'navigate', () => page.goto(target.url, { waitUntil: 'commit', timeout: 45000 }))) {
       throw new Error('Navigation failed');
@@ -318,6 +342,7 @@ async function capture(browser, caseName, deviceName, repeat) {
       capturedAt: new Date().toISOString(), browserVersion: browser.version(),
       hostMap: hostMap || null,
       mediaRoute: caseName === 'neutomni' && localNeutomniMediaPath ? { sourceUrl: originalNeutomniMediaUrl, sha256: localNeutomniMediaSha256 } : null,
+      localOriginalMediaRoutes: caseName === 'pixel' ? localPixelMedia.map(({ sourceUrl, sha256 }) => ({ sourceUrl, sha256 })) : [],
       viewport: { ...viewport, deviceScaleFactor: 1 }, elapsedMs: Math.round(performance.now() - start),
       status: failure ? 'qualification-failed' : 'captured-unreviewed', failure, events, evidence, assetCollection
     }, null, 2)}\n`);

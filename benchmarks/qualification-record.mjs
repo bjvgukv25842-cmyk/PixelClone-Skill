@@ -1,7 +1,10 @@
 export function classifyReferenceRequestFailure(request, localOriginalMediaUrl) {
   const range = typeof request.range === 'string' ? request.range : '';
   const isSingleByteRange = /^bytes=(?:\d+-\d*|-\d+)$/.test(range);
-  return localOriginalMediaUrl && request.url === localOriginalMediaUrl &&
+  const localOriginalMediaUrls = typeof localOriginalMediaUrl === 'string'
+    ? [localOriginalMediaUrl]
+    : Array.isArray(localOriginalMediaUrl) ? localOriginalMediaUrl : [];
+  return localOriginalMediaUrls.includes(request.url) &&
     request.resourceType === 'media' && request.error === 'net::ERR_ABORTED' && isSingleByteRange
     ? 'local-original-media-range-cancelled'
     : 'resource-failure';

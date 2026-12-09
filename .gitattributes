@@ -1,0 +1,6 @@
+# Preserve byte-locked benchmark inputs across Windows checkouts.
+benchmarks/experiment.config.json text eol=lf
+benchmarks/experiment.manifest.json text eol=lf
+benchmarks/holdout.lock.json text eol=lf
+benchmarks/specs/*.json text eol=lf
+skills/pixel-perfect-reference-ui-zh/SKILL.md text eol=lf

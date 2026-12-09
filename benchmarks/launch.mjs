@@ -4,6 +4,9 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSy
 import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertFormalManifest, configPath, lockPath, readJson, root, sha256 } from './experiment.mjs';
+import { formalExecutionReadiness } from './execution-readiness.mjs';
+
+export { formalExecutionReadiness };
 
 const browserPath = '/root/.cache/ms-playwright';
 const dependencies = resolve(root, 'node_modules');
@@ -12,17 +15,6 @@ const codexShim = '/root/.local/bin/codex';
 const codexShimSource = readFileSync(codexShim, 'utf8');
 const codexExecMatch = codexShimSource.match(/^exec '([^'\n]+)' "\$@"$/m);
 export const codexBinary = realpathSync(codexExecMatch?.[1] ?? codexShim);
-
-export function formalExecutionReadiness() {
-  return {
-    ready: false,
-    reasons: [
-      'formal model traffic has no verified network allowlist',
-      'independent model credentials and a real request have not been verified',
-      'the current host does not isolate the process view exposed through /proc'
-    ]
-  };
-}
 
 function filesUnder(base, prefix = '') {
   const files = [];

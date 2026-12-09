@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { extname, resolve } from 'node:path';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import { auditAssetBuffer, auditInputAssets } from './input-audit.mjs';
 
 const allowed = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.gltf', '.glb']);
@@ -47,6 +47,48 @@ export function makeLocalMediaResponse(buffer, rangeHeader, contentType = 'video
     headers: { ...commonHeaders, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(body.length) },
     body
   };
+}
+
+export function readLocalOriginalMediaManifest(manifestPath, { maxBytes = 50 * 1024 * 1024 } = {}) {
+  const path = resolve(manifestPath);
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  if (!Array.isArray(manifest.files) || !manifest.files.length) {
+    throw new Error('Local original media manifest needs a non-empty files array');
+  }
+  const sources = new Set();
+  const files = new Set();
+  return manifest.files.map(entry => {
+    if (!entry || typeof entry.file !== 'string' || !entry.file || isAbsolute(entry.file) ||
+        entry.file.split(/[\\/]/).some(part => !part || part === '.' || part === '..') ||
+        typeof entry.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(entry.sha256) ||
+        typeof entry.sourceUrl !== 'string' || entry.contentType !== 'video/mp4') {
+      throw new Error('Invalid local original media manifest entry');
+    }
+    const source = new URL(entry.sourceUrl);
+    if (source.protocol !== 'https:' || source.username || source.password || source.search || source.hash ||
+        extname(source.pathname).toLowerCase() !== '.mp4') {
+      throw new Error('Local original media source must be a public HTTPS MP4 URL without query data');
+    }
+    const canonicalSource = `${source.origin}${source.pathname}`;
+    if (sources.has(canonicalSource) || files.has(entry.file)) {
+      throw new Error('Duplicate local original media source or file');
+    }
+    sources.add(canonicalSource);
+    files.add(entry.file);
+    const mediaPath = resolve(dirname(path), entry.file);
+    if (statSync(mediaPath).size > maxBytes) throw new Error('Local original media exceeds size limit');
+    const buffer = readFileSync(mediaPath);
+    if (sha256(buffer) !== entry.sha256) throw new Error(`Local original media SHA-256 mismatch: ${entry.file}`);
+    const failures = auditAssetBuffer(buffer, '.mp4');
+    if (failures.length) throw new Error(`Local original media failed input audit: ${failures.join(', ')}`);
+    return {
+      buffer,
+      sourceUrl: canonicalSource,
+      resourceType: 'media',
+      contentType: 'video/mp4',
+      sha256: entry.sha256
+    };
+  });
 }
 
 export function createOriginalAssetCollector(page, output, { maxBytes = 50 * 1024 * 1024, waitMs = 15000 } = {}) {

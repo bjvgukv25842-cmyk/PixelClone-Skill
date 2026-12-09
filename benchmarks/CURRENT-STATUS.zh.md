@@ -132,3 +132,14 @@ PIXELCLONE_REVIEW_PORT=8766 npm --prefix benchmarks run review
 - Docker Desktop 4.102.0 已安装并启动界面，但 Dashboard 报告未检测到虚拟化支持，Engine 为 stopped。Windows WMI 显示当前为虚拟化环境，`VirtualizationFirmwareEnabled`、`SecondLevelAddressTranslationExtensions` 和 `VMMonitorModeExtensions` 均为 false。WSL 与 Virtual Machine Platform 组件的 InstallState 为 2（disabled）；查询 Windows 可选功能详情需提升权限。没有安装 WSL、启用系统组件或修改固件/安全设置。
 - Windows Codex CLI 的模型探针成功返回 `OK`，但正式评测仍缺乏可验证的隔离执行环境。浏览器内 Vimeo 视频播放成功，但页面资源打包无法导出跨域 Blob 视频，不能用作冻结参考素材。
 - 正式运行仍为 0/40，状态保持 preparation。动态参考输入与进程隔离门槛均未通过。根 README、冻结 v0.3 skill、案例分母和接受阈值未修改。
+
+## Windows 本机资格与执行状态复查（2026-12-09）
+
+- 按用户要求继续在 Windows 工作副本推进。WMI 显示 `Microsoft-Windows-Subsystem-Linux` 与 `VirtualMachinePlatform` 的 InstallState 均为 2；`wsl --status` 要求安装。Docker CLI 无法连接 Desktop Engine。CPU 查询未暴露固件虚拟化、SLAT 或 VM monitor mode，当前账号不是管理员。本轮没有安装 Windows 可选组件或更改系统设置。
+- 锁定版本 Chromium 145.0.7632.6 已在独立本地缓存启动并成功生成 WebM。原生 Playwright 安装器在组件解压阶段长期无进展，后续资格检查使用单独恢复并验证的缓存。
+- Neutomni 原视频以 46,887,246 字节完整取回，哈希与已审计文件一致。2026-12-09T06-35-34-202Z 的桌面和触屏各三次切割均成功，原视频与站点素材审计无排除项。桌面末帧最大差异为 0.60%；触屏为 4.04%，超过锁定 1% 门槛。记录均为 `captured-unreviewed`，没有人工录像转场审阅或冻结资格决定，故 Neutomni 仍不可冻结。
+- Pixel Melbourne 三个完整 Webflow MP4 已本地校验并由资格采集器按精确 URL 路由，文件均可解码。采集同时观察到 Vimeo 分段媒体响应，部分响应不构成完整原始视频且无法通过 MP4 完整性审计，Pixel 仍未资格通过。没有把分段媒体或失败结果当作完整参考输入。
+- Pixel 的额外三次桌面与触屏诊断仍不能形成资格包：桌面素材审计失败 3/3，触屏 2/3 失败。即使按诊断模式比较已采集画面，桌面 end 最大差异为 2.85%，触屏 end 为 19.62%、menu-open 为 41.58%，均高于 1% 门槛。
+- 修复 Windows 上 `node benchmarks/verify.mjs` 导入 Linux 专用启动器路径而提前失败的问题；将固定执行就绪状态移入独立模块，并保留启动器原导出。增加行尾属性，避免 Windows 检出改写静态规范和冻结候选的 SHA-256 输入。资格采集器可用经过 SHA-256 与 MP4 签名验证的本地媒体 manifest 路由完整视频。
+- `node benchmarks/verify.mjs` 可在 Windows 输出 12 个案例、40 次计划运行及 8 张静态图哈希，输入状态仍因 Neutomni 与 Pixel Melbourne 动态参考未冻结而为 false；正式运行仍不可执行，计数为 0/40。根 README 与冻结 v0.3 skill 未修改。资格包和执行隔离条件仍未满足。
+- 本机已执行的仓库 Node 测试 19/19、评测定向回归 29/29、媒体清单与取消请求回归 14/14、Python 测试 6/6、skill 包一致性检查均通过。评测完整浏览器测试还依赖 Linux `ffprobe` 或 FFmpeg；Windows 当前缺少相同执行路径，因此没有据不完整测试集宣称评测全套通过。

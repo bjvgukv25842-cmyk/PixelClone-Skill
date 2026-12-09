@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
-import { createOriginalAssetCollector, makeLocalMediaResponse } from './reference-assets.mjs';
+import { createOriginalAssetCollector, makeLocalMediaResponse, readLocalOriginalMediaManifest } from './reference-assets.mjs';
 
 function response(url, type, body, contentType = 'application/octet-stream') {
   return {
@@ -43,6 +44,30 @@ test('local media routing preserves single byte-range response semantics', () =>
   assert.equal(unsatisfiable.status, 416);
   assert.equal(unsatisfiable.headers['content-range'], 'bytes */10');
   assert.equal(unsatisfiable.body.length, 0);
+});
+
+test('local original media manifests verify complete files against exact public source URLs', async () => {
+  const output = mkdtempSync(join(tmpdir(), 'pixelclone-media-manifest-'));
+  try {
+    const media = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftyp'), Buffer.alloc(16)]);
+    const digest = createHash('sha256').update(media).digest('hex');
+    writeFileSync(join(output, 'clip.mp4'), media);
+    writeFileSync(join(output, 'media.json'), JSON.stringify({ files: [{
+      file: 'clip.mp4',
+      sourceUrl: 'https://cdn.example.test/clip.mp4',
+      sha256: digest,
+      contentType: 'video/mp4'
+    }] }));
+    const [asset] = readLocalOriginalMediaManifest(join(output, 'media.json'));
+    assert.equal(asset.sourceUrl, 'https://cdn.example.test/clip.mp4');
+    assert.deepEqual(asset.buffer, media);
+    writeFileSync(join(output, 'media.json'), JSON.stringify({ files: [{
+      file: 'clip.mp4', sourceUrl: 'https://cdn.example.test/clip.mp4', sha256: '0'.repeat(64), contentType: 'video/mp4'
+    }] }));
+    assert.throws(() => readLocalOriginalMediaManifest(join(output, 'media.json')), /SHA-256 mismatch/);
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
 });
 
 test('reference assets include only audited original binary resources with redacted source URLs', async () => {

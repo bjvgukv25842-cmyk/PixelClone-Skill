@@ -24,6 +24,15 @@ test('only cancelled requests to the verified local original media are diagnosti
   }, null), 'resource-failure');
 });
 
+test('cancelled ranges for every verified local original media asset are diagnostic', () => {
+  const urls = ['https://example.test/first.mp4', 'https://example.test/second.mp4'];
+  for (const url of urls) {
+    assert.equal(classifyReferenceRequestFailure({
+      url, resourceType: 'media', range: 'bytes=0-', error: 'net::ERR_ABORTED'
+    }, urls), 'local-original-media-range-cancelled');
+  }
+});
+
 test('a failed required cut gesture disqualifies the reference capture', () => {
   const failure = captureFailure(null, [
     { type: 'action', name: 'cut-along-line', result: 'failed', error: 'drag timed out' }
